@@ -1,0 +1,12 @@
+{
+  "name": "quenu",
+  "version": "0.1.0",
+  "description": "A website for creating digital menus for small businesses",
+  "license": "ISC",
+  "author": "Qussai Abu Shehadeh",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
