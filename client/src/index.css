@@ -1,0 +1,58 @@
+:root {
+  --mint: #00B37E;
+  --ink: #121614;
+  --mint-dark: #007A55;
+  --mist: #DDF5EA;
+  --slate: #5C6662;
+  --snow: #F6F8F7;
+  --white: #FFFFFF;
+  --border: #E4E8E6;
+  --radius: 16px;
+
+  font-family: 'Readex Pro', sans-serif;
+  color: var(--ink);
+  background: var(--snow);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1 { font-size: 32px; font-weight: 700; }
+h2 { font-size: 24px; font-weight: 600; }
+p  { font-weight: 400; color: var(--slate); }
+
+a {
+  color: var(--mint-dark);
+}
+
+button {
+  font: inherit;
+  font-weight: 500;
+  background: var(--mint);
+  color: var(--white);
+  border: none;
+  border-radius: 10px;
+  padding: 10px 20px;
+  cursor: pointer;
+}
+
+input, textarea, select {
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--white);
+}
+
+.page {
+  padding: 40px;
+}
+
+.logo {
+  height: 48px;
+}

@@ -1,12 +1,12 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/logo-en-light.svg">
-    <img src="assets/logo/logo-en.svg" alt="quenu" height="80">
+    <source media="(prefers-color-scheme: dark)" srcset="client/public/logo/logo-en-light.svg">
+    <img src="client/public/logo/logo-en.svg" alt="quenu" height="80">
   </picture>
   &nbsp;&nbsp;&nbsp;
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/logo-ar-light.svg">
-    <img src="assets/logo/logo-ar.svg" alt="كوينو" height="80">
+    <source media="(prefers-color-scheme: dark)" srcset="client/public/logo/logo-ar-light.svg">
+    <img src="client/public/logo/logo-ar.svg" alt="كوينو" height="80">
   </picture>
 </p>
 
