@@ -1,3 +1,6 @@
+/* Brand colours (from the brand sheet) and the shared look of the site.
+   Style: clean and light like Apple's sites: soft shadows instead of borders,
+   pill buttons, filled inputs, frosted bars, lots of space. */
 :root {
   --mint: #00B37E;
   --ink: #121614;
@@ -6,12 +9,23 @@
   --slate: #5C6662;
   --snow: #F6F8F7;
   --white: #FFFFFF;
+
+  /* derived from the brand colours */
+  --fill: #ECEFEE;          /* input and secondary button background */
+  --fill-hover: #E2E6E4;
+  --hairline: rgba(18, 22, 20, 0.08);
   --border: #E4E8E6;
-  --radius: 16px;
+  --danger: #C0392B;
+  --radius: 20px;
+  --radius-small: 12px;
+  --shadow: 0 1px 2px rgba(18, 22, 20, 0.04), 0 8px 24px rgba(18, 22, 20, 0.06);
+  --shadow-hover: 0 2px 4px rgba(18, 22, 20, 0.05), 0 14px 32px rgba(18, 22, 20, 0.1);
+  --focus: 0 0 0 4px rgba(0, 179, 126, 0.22);
 
   font-family: 'Readex Pro', sans-serif;
   color: var(--ink);
   background: var(--snow);
+  -webkit-font-smoothing: antialiased;
 }
 
 * {
@@ -22,51 +36,79 @@ body {
   margin: 0;
 }
 
-h1 { font-size: 32px; font-weight: 700; }
-h2 { font-size: 24px; font-weight: 600; }
-p  { font-weight: 400; color: var(--slate); }
+h1 { font-size: 34px; font-weight: 700; line-height: 1.2; }
+h2 { font-size: 22px; font-weight: 600; line-height: 1.3; }
+p  { font-weight: 400; color: var(--slate); line-height: 1.7; }
+
+/* tighter headings in English, like Apple's; Arabic letters must not be spaced */
+:lang(en) h1,
+:lang(en) h2 {
+  letter-spacing: -0.02em;
+}
 
 a {
   color: var(--mint-dark);
 }
 
+/* Buttons: pills. Primary is mint; .secondary is a soft grey fill */
 button {
   font: inherit;
   font-weight: 500;
   background: var(--mint);
   color: var(--white);
   border: none;
-  border-radius: 10px;
-  padding: 10px 20px;
+  border-radius: 999px;
+  padding: 10px 22px;
   cursor: pointer;
+  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
 }
 
-input, textarea, select {
-  font: inherit;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 12px;
-  background: var(--white);
+button:hover {
+  background: #00A372;
 }
 
-.page {
-  padding: 40px;
+button:active {
+  transform: scale(0.97);
 }
 
-.logo {
-  height: 48px;
+button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
 }
 
 button:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: default;
+  transform: none;
+}
+
+/* Inputs: filled, no border, mint ring when focused */
+input, textarea, select {
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  padding: 11px 14px;
+  background: var(--fill);
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  background: var(--white);
+  border-color: var(--mint);
+  box-shadow: var(--focus);
+}
+
+input::placeholder, textarea::placeholder {
+  color: #8A938F;
 }
 
 .card {
   background: var(--white);
-  border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 24px;
+  box-shadow: var(--shadow);
 }
 
 .label {
@@ -76,5 +118,38 @@ button:disabled {
 }
 
 .error {
-  color: #C0392B;
+  color: var(--danger);
+}
+
+/* Segmented control (like iOS): used for the language switch and filters */
+.segmented {
+  display: inline-flex;
+  background: var(--fill);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.segmented button {
+  background: none;
+  color: var(--slate);
+  padding: 5px 14px;
+  font-size: 14px;
+}
+
+.segmented button:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.segmented button.active {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(18, 22, 20, 0.12);
+}
+
+/* frosted glass, used by bars that stay on top of the page */
+.frosted {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
 }

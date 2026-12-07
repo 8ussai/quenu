@@ -1,19 +1,12 @@
 import { useState } from 'react'
 import { adminFetch } from '../../adminApi.js'
+import { useLanguage } from '../../i18n.jsx'
+import { formatDateTime } from '../../config.js'
 
-const filters = [
-  { id: 'new', label: 'جديد' },
-  { id: 'done', label: 'تم' },
-  { id: 'all', label: 'الكل' },
-]
-
-const typeLabels = { restaurant: 'مطعم', market: 'سوق' }
-
-function formatDate(date) {
-  return new Date(date).toLocaleString('ar-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' })
-}
+const filters = ['new', 'done', 'all']
 
 function RequestsTab({ requests, setRequests, loading, error }) {
+  const { t, lang } = useLanguage()
   const [filter, setFilter] = useState('new')
   const [actionError, setActionError] = useState('')
 
@@ -31,7 +24,7 @@ function RequestsTab({ requests, setRequests, loading, error }) {
   }
 
   async function deleteRequest(request) {
-    if (!window.confirm(`حذف طلب "${request.businessName}"؟`)) return
+    if (!window.confirm(t('requests.confirmDelete', { name: request.businessName }))) return
     try {
       await adminFetch(`/requests/${request._id}`, { method: 'DELETE' })
       setRequests(requests.filter((r) => r._id !== request._id))
@@ -43,27 +36,23 @@ function RequestsTab({ requests, setRequests, loading, error }) {
 
   return (
     <div>
-      <h1>طلبات الانضمام</h1>
+      <h1>{t('requests.title')}</h1>
 
-      <div className="filters">
-        {filters.map((f) => {
-          const count = f.id === 'all' ? requests.length : requests.filter((r) => r.status === f.id).length
+      <div className="segmented filters">
+        {filters.map((id) => {
+          const count = id === 'all' ? requests.length : requests.filter((r) => r.status === id).length
           return (
-            <button
-              key={f.id}
-              className={filter === f.id ? 'filter active' : 'filter'}
-              onClick={() => setFilter(f.id)}
-            >
-              {f.label} ({count})
+            <button key={id} className={filter === id ? 'active' : ''} onClick={() => setFilter(id)}>
+              {t(`filter.${id}`)} ({count})
             </button>
           )
         })}
       </div>
 
-      {loading && <p>جاري التحميل...</p>}
+      {loading && <p>{t('loading')}</p>}
       {error && <p className="error">{error}</p>}
       {actionError && <p className="error">{actionError}</p>}
-      {!loading && !error && shown.length === 0 && <p>لا يوجد طلبات هنا.</p>}
+      {!loading && !error && shown.length === 0 && <p>{t('requests.empty')}</p>}
 
       <div className="requests">
         {shown.map((request) => (
@@ -71,17 +60,17 @@ function RequestsTab({ requests, setRequests, loading, error }) {
             <div className="request-top">
               <div>
                 <h2>{request.businessName}</h2>
-                <span className="label">{typeLabels[request.type]}</span>
+                <span className="label">{t(`type.${request.type}`)}</span>
               </div>
-              <span className="request-date">{formatDate(request.createdAt)}</span>
+              <span className="request-date">{formatDateTime(request.createdAt, lang)}</span>
             </div>
 
             <dl className="request-details">
-              <dt>صاحب المشروع</dt>
+              <dt>{t('requests.owner')}</dt>
               <dd>{request.ownerName}</dd>
-              <dt>الهاتف</dt>
+              <dt>{t('requests.phone')}</dt>
               <dd><a href={`tel:${request.phone}`} dir="ltr">{request.phone}</a></dd>
-              <dt>البريد</dt>
+              <dt>{t('requests.email')}</dt>
               <dd><a href={`mailto:${request.email}`}>{request.email}</a></dd>
             </dl>
 
@@ -89,9 +78,9 @@ function RequestsTab({ requests, setRequests, loading, error }) {
 
             <div className="request-actions">
               <button onClick={() => toggleStatus(request)}>
-                {request.status === 'new' ? 'تم التواصل ✓' : 'إرجاع لجديد'}
+                {request.status === 'new' ? t('requests.markDone') : t('requests.markNew')}
               </button>
-              <button className="danger" onClick={() => deleteRequest(request)}>حذف</button>
+              <button className="danger" onClick={() => deleteRequest(request)}>{t('delete')}</button>
             </div>
           </div>
         ))}

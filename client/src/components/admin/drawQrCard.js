@@ -32,7 +32,7 @@ function roundedRect(ctx, x, y, width, height, radius) {
 }
 
 // Draws the QR card for a business onto the canvas
-export async function drawQrCard(canvas, business, menuUrl) {
+export async function drawQrCard(canvas, business, menuUrl, scanText) {
   canvas.width = WIDTH
   canvas.height = HEIGHT
   const ctx = canvas.getContext('2d')
@@ -54,14 +54,16 @@ export async function drawQrCard(canvas, business, menuUrl) {
   drawContained(ctx, businessLogo, (WIDTH - 260) / 2, 90, 260, 260)
 
   ctx.textAlign = 'center'
-  ctx.direction = 'rtl'
+  // right-to-left for Arabic names, left-to-right for English ones
+  ctx.direction = /[\u0600-\u06FF]/.test(business.name) ? 'rtl' : 'ltr'
   ctx.fillStyle = INK
   ctx.font = `700 64px ${FONT}`
   ctx.fillText(business.name, WIDTH / 2, 440, WIDTH - 120) // narrows long names to fit
 
   ctx.fillStyle = SLATE
   ctx.font = `400 40px ${FONT}`
-  ctx.fillText('امسح الرمز لتشوف المنيو', WIDTH / 2, 505)
+  ctx.direction = /[\u0600-\u06FF]/.test(scanText) ? 'rtl' : 'ltr'
+  ctx.fillText(scanText, WIDTH / 2, 505)
 
   // QR code inside a mint frame
   const qrSize = 680

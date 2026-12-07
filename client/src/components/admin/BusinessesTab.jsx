@@ -1,24 +1,24 @@
 import { useState } from 'react'
 import { adminFetch } from '../../adminApi.js'
+import { useLanguage } from '../../i18n.jsx'
+import { formatDate } from '../../config.js'
+import { themeColor } from '../../menuTheme.js'
+import { businessPackage } from '../../prices.js'
 import BusinessForm from './BusinessForm.jsx'
 import QrCard from './QrCard.jsx'
 import PrintDocument from './PrintDocument.jsx'
 
-const typeLabels = { restaurant: 'مطعم', market: 'سوق' }
 const DAY = 24 * 60 * 60 * 1000
 
-function formatDate(date) {
-  return new Date(date).toLocaleDateString('ar-u-nu-latn', { dateStyle: 'medium' })
-}
-
-function expiryStatus(expiresAt) {
+function expiryStatus(expiresAt, t) {
   const daysLeft = (new Date(expiresAt) - new Date()) / DAY
-  if (daysLeft <= 0) return { className: 'expired', label: 'منتهي' }
-  if (daysLeft <= 30) return { className: 'soon', label: `باقي ${Math.ceil(daysLeft)} يوم` }
-  return { className: 'active', label: 'فعّال' }
+  if (daysLeft <= 0) return { className: 'expired', label: t('status.expired') }
+  if (daysLeft <= 30) return { className: 'soon', label: t('status.soon', { days: Math.ceil(daysLeft) }) }
+  return { className: 'active', label: t('status.active') }
 }
 
 function BusinessesTab({ businesses, setBusinesses, loading, error }) {
+  const { t, lang } = useLanguage()
   const [editing, setEditing] = useState(null) // null = list, 'new' = new form, or the business being edited
   const [actionError, setActionError] = useState('')
   const [qrBusiness, setQrBusiness] = useState(null) // the business whose QR card is open
@@ -35,7 +35,7 @@ function BusinessesTab({ businesses, setBusinesses, loading, error }) {
   }
 
   async function deleteBusiness(business) {
-    if (!window.confirm(`حذف "${business.name}"؟ رح تنحذف المنيو وكل صورها.`)) return
+    if (!window.confirm(t('businesses.confirmDelete', { name: business.name }))) return
     try {
       await adminFetch(`/businesses/${business._id}`, { method: 'DELETE' })
       setBusinesses(businesses.filter((b) => b._id !== business._id))
@@ -58,41 +58,46 @@ function BusinessesTab({ businesses, setBusinesses, loading, error }) {
   return (
     <div>
       <div className="form-title">
-        <h1>المنيوهات</h1>
-        <button onClick={() => openForm('new')}>+ منيو جديد</button>
+        <h1>{t('businesses.title')}</h1>
+        <button onClick={() => openForm('new')}>{t('businesses.new')}</button>
       </div>
 
-      {loading && <p>جاري التحميل...</p>}
+      {loading && <p>{t('loading')}</p>}
       {error && <p className="error">{error}</p>}
       {actionError && <p className="error">{actionError}</p>}
-      {!loading && !error && businesses.length === 0 && <p>لا يوجد منيوهات بعد.</p>}
+      {!loading && !error && businesses.length === 0 && <p>{t('businesses.empty')}</p>}
 
       <div className="business-rows">
         {businesses.map((business) => {
-          const status = expiryStatus(business.expiresAt)
+          const status = expiryStatus(business.expiresAt, t)
           return (
             <div className="card business-row" key={business._id}>
-              <img src={business.logo} alt="" className="business-row-logo" />
+              <img
+                src={business.logo}
+                alt=""
+                className="business-row-logo"
+                style={{ outlineColor: themeColor(business.theme) }}
+              />
 
               <div className="business-row-info">
                 <h2>{business.name}</h2>
                 <span className="muted">
-                  {typeLabels[business.type]} · {business.owner.name} ·{' '}
+                  {t(`type.${business.type}`)} · {business.owner.name} · {t(`package.${businessPackage(business).id}`)} ·{' '}
                   <a href={`/${business.slug}`} target="_blank" rel="noreferrer"><bdi>/{business.slug}</bdi></a>
                 </span>
               </div>
 
               <div className="business-row-expiry">
                 <span className={`status ${status.className}`}>{status.label}</span>
-                <span className="muted">لغاية {formatDate(business.expiresAt)}</span>
+                <span className="muted">{t('businesses.until', { date: formatDate(business.expiresAt, lang, 'medium') })}</span>
               </div>
 
               <div className="business-row-actions">
                 <button className="secondary" onClick={() => setQrBusiness(business)}>QR</button>
-                <button className="secondary" onClick={() => setPrinting({ business, type: 'bill' })}>فاتورة</button>
-                <button className="secondary" onClick={() => setPrinting({ business, type: 'contract' })}>عقد</button>
-                <button className="secondary" onClick={() => openForm(business)}>تعديل</button>
-                <button className="danger" onClick={() => deleteBusiness(business)}>حذف</button>
+                <button className="secondary" onClick={() => setPrinting({ business, type: 'bill' })}>{t('businesses.bill')}</button>
+                <button className="secondary" onClick={() => setPrinting({ business, type: 'contract' })}>{t('businesses.contract')}</button>
+                <button className="secondary" onClick={() => openForm(business)}>{t('businesses.edit')}</button>
+                <button className="danger" onClick={() => deleteBusiness(business)}>{t('delete')}</button>
               </div>
             </div>
           )

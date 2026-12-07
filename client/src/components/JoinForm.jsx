@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLanguage } from '../i18n.jsx'
 
 const emptyForm = {
   businessName: '',
@@ -10,6 +11,7 @@ const emptyForm = {
 }
 
 function JoinForm() {
+  const { t } = useLanguage()
   const [form, setForm] = useState(emptyForm)
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
 
@@ -38,56 +40,59 @@ function JoinForm() {
   if (status === 'sent') {
     return (
       <div className="card join-done">
-        <h2>وصل طلبك ✓</h2>
-        <p>شكراً لك، رح نتواصل معك قريباً.</p>
-        <button onClick={() => setStatus('idle')}>إرسال طلب آخر</button>
+        <span className="join-done-icon">✓</span>
+        <h2>{t('join.doneTitle')}</h2>
+        <p>{t('join.doneText')}</p>
+        <button className="secondary" onClick={() => setStatus('idle')}>{t('join.again')}</button>
       </div>
     )
   }
 
   return (
-    <div>
-      <h1>كن جزءاً منا</h1>
-      <p>عبّي معلوماتك وبنتواصل معك لنجهّز منيو مشروعك.</p>
+    <div className="join">
+      <h1>{t('join.title')}</h1>
+      <p>{t('join.text')}</p>
 
       <form className="card join-form" onSubmit={handleSubmit}>
         <label>
-          اسم المشروع
+          {t('join.businessName')}
           <input name="businessName" value={form.businessName} onChange={handleChange} required />
         </label>
 
         <label>
-          اسم صاحب المشروع
+          {t('join.ownerName')}
           <input name="ownerName" value={form.ownerName} onChange={handleChange} required />
         </label>
 
-        <label>
-          رقم الهاتف
-          <input name="phone" type="tel" dir="ltr" value={form.phone} onChange={handleChange} required />
-        </label>
+        <div className="join-row">
+          <label>
+            {t('join.phone')}
+            <input name="phone" type="tel" dir="ltr" value={form.phone} onChange={handleChange} required />
+          </label>
+
+          <label>
+            {t('join.email')}
+            <input name="email" type="email" dir="ltr" value={form.email} onChange={handleChange} required />
+          </label>
+        </div>
 
         <label>
-          البريد الإلكتروني
-          <input name="email" type="email" dir="ltr" value={form.email} onChange={handleChange} required />
-        </label>
-
-        <label>
-          نوع المشروع
+          {t('join.type')}
           <select name="type" value={form.type} onChange={handleChange}>
-            <option value="restaurant">مطعم</option>
-            <option value="market">سوق</option>
+            <option value="restaurant">{t('type.restaurant')}</option>
+            <option value="market">{t('type.market')}</option>
           </select>
         </label>
 
         <label>
-          رسالة (اختياري)
+          {t('join.message')}
           <textarea name="message" rows="4" value={form.message} onChange={handleChange} />
         </label>
 
-        {status === 'error' && <p className="error">صار خطأ، حاول مرة ثانية.</p>}
+        {status === 'error' && <p className="error">{t('join.error')}</p>}
 
         <button type="submit" disabled={status === 'sending'}>
-          {status === 'sending' ? 'جاري الإرسال...' : 'إرسال الطلب'}
+          {status === 'sending' ? t('join.sending') : t('join.submit')}
         </button>
       </form>
     </div>

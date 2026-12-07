@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { drawQrCard } from './drawQrCard.js'
 import { SITE_URL } from '../../config.js'
+import { useLanguage } from '../../i18n.jsx'
 
 function QrCard({ business, onClose }) {
+  const { t } = useLanguage()
+  const scanText = t('qr.scan')
   const canvasRef = useRef(null)
   const [status, setStatus] = useState('drawing') // drawing | ready | error
   const menuUrl = `${SITE_URL}/${business.slug}`
 
   useEffect(() => {
-    drawQrCard(canvasRef.current, business, menuUrl)
+    drawQrCard(canvasRef.current, business, menuUrl, scanText)
       .then(() => setStatus('ready'))
       .catch(() => setStatus('error'))
-  }, [business, menuUrl])
+  }, [business, menuUrl, scanText])
 
   // close with the Escape key
   useEffect(() => {
@@ -33,25 +36,23 @@ function QrCard({ business, onClose }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal card" onClick={(e) => e.stopPropagation()}>
         <div className="form-title">
-          <h2>رمز QR · <bdi>{business.name}</bdi></h2>
-          <button className="icon" onClick={onClose} title="إغلاق">✕</button>
+          <h2>{t('qr.title')} · <bdi>{business.name}</bdi></h2>
+          <button className="icon" onClick={onClose} title={t('close')}>✕</button>
         </div>
 
         <canvas ref={canvasRef} className="qr-preview" />
 
-        {status === 'drawing' && <p className="muted">جاري التجهيز...</p>}
-        {status === 'error' && <p className="error">ما قدرنا نجهز الصورة. تأكد إنه الشعار موجود.</p>}
+        {status === 'drawing' && <p className="muted">{t('qr.preparing')}</p>}
+        {status === 'error' && <p className="error">{t('qr.error')}</p>}
 
         <p className="muted qr-url" dir="ltr">{menuUrl}</p>
         {menuUrl.includes('localhost') && (
-          <p className="qr-warning">
-            الرمز بيفتح localhost، يعني بيشتغل بس على جهازك. قبل الطباعة حط رابط الموقع في VITE_SITE_URL.
-          </p>
+          <p className="qr-warning">{t('qr.localhost')}</p>
         )}
 
         <div className="form-actions modal-actions">
-          <button onClick={download} disabled={status !== 'ready'}>تنزيل PNG</button>
-          <button className="secondary" onClick={onClose}>إغلاق</button>
+          <button onClick={download} disabled={status !== 'ready'}>{t('qr.download')}</button>
+          <button className="secondary" onClick={onClose}>{t('close')}</button>
         </div>
       </div>
     </div>

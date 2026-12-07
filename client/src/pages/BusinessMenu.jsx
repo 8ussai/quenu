@@ -1,16 +1,29 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { formatPrice } from '../config.js'
+import { menuThemeStyle } from '../menuTheme.js'
+import { useLanguage } from '../i18n.jsx'
+import LanguageSwitch from '../components/LanguageSwitch.jsx'
 import './BusinessMenu.css'
+
+const messageKeys = {
+  notFound: ['menu.notFoundTitle', 'menu.notFoundText'],
+  expired: ['menu.expiredTitle', 'menu.expiredText'],
+  error: ['menu.errorTitle', 'menu.errorText'],
+}
+
+// Scrolls to a category without changing the address
+function scrollToCategory(index) {
+  document.getElementById(`category-${index}`).scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 
 function BusinessMenu() {
   const { slug } = useParams()
+  const { t, lang } = useLanguage()
   const [business, setBusiness] = useState(null)
   const [status, setStatus] = useState('loading') // loading | ready | notFound | expired | error
 
   useEffect(() => {
-    setStatus('loading')
-
     fetch(`/api/businesses/${slug}`)
       .then(async (res) => {
         if (res.status === 404) return setStatus('notFound')
@@ -26,49 +39,45 @@ function BusinessMenu() {
   }, [slug])
 
   if (status === 'loading') {
-    return <div className="menu-message"><p>جاري التحميل...</p></div>
+    return <div className="menu-message"><p>{t('loading')}</p></div>
   }
 
   if (status !== 'ready') {
-    const messages = {
-      notFound: { title: 'المنيو غير موجود', text: 'تأكد من الرابط أو امسح رمز QR مرة ثانية.' },
-      expired: { title: 'انتهت صلاحية هذا المنيو', text: 'تواصل مع صاحب المشروع لتجديد الاشتراك.' },
-      error: { title: 'صار خطأ', text: 'حاول مرة ثانية بعد شوي.' },
-    }
-    const message = messages[status]
-
+    const [title, text] = messageKeys[status]
     return (
       <div className="menu-message">
+        <div className="menu-corner"><LanguageSwitch /></div>
         <img src="/logo/symbol.svg" alt="" className="menu-message-icon" />
-        <h1>{message.title}</h1>
-        <p>{message.text}</p>
-        <Link to="/home">الصفحة الرئيسية</Link>
+        <h1>{t(title)}</h1>
+        <p>{t(text)}</p>
+        <Link to="/home">{t('menu.home')}</Link>
       </div>
     )
   }
 
   return (
-    <div className={`menu theme-${business.theme}`}>
+    <div className="menu" style={menuThemeStyle(business.theme)}>
       <header className="menu-header">
+        <div className="menu-corner"><LanguageSwitch /></div>
         <img src={business.logo} alt={business.name} className="menu-logo" />
         <h1>{business.name}</h1>
       </header>
 
       {business.categories.length > 1 && (
         <nav className="menu-tabs">
-          {business.categories.map((category) => (
-            <a href={`#category-${category._id}`} key={category._id}>
+          {business.categories.map((category, index) => (
+            <button key={category._id} onClick={() => scrollToCategory(index)}>
               {category.name}
-            </a>
+            </button>
           ))}
         </nav>
       )}
 
       <main className="menu-body">
-        {business.categories.length === 0 && <p className="menu-empty">المنيو فاضي حالياً.</p>}
+        {business.categories.length === 0 && <p className="menu-empty">{t('menu.empty')}</p>}
 
-        {business.categories.map((category) => (
-          <section className="menu-category" id={`category-${category._id}`} key={category._id}>
+        {business.categories.map((category, index) => (
+          <section className="menu-category" id={`category-${index}`} key={category._id}>
             <h2>{category.name}</h2>
 
             <div className="menu-items">
@@ -79,7 +88,7 @@ function BusinessMenu() {
                   <div className="menu-item-info">
                     <h3>{item.name}</h3>
                     {item.description && <p>{item.description}</p>}
-                    <span className="menu-item-price">{formatPrice(item.price)}</span>
+                    <span className="menu-item-price">{formatPrice(item.price, lang)}</span>
                   </div>
                 </div>
               ))}
@@ -90,7 +99,11 @@ function BusinessMenu() {
 
       <footer className="menu-footer">
         <Link to="/home">
-          <img src={business.theme === 'dark' ? '/logo/logo-en-light.svg' : '/logo/logo-en.svg'} alt="quenu" />
+          {/* the white logo when the phone is in dark mode */}
+          <picture>
+            <source srcSet="/logo/logo-en-light.svg" media="(prefers-color-scheme: dark)" />
+            <img src="/logo/logo-en.svg" alt="quenu" />
+          </picture>
         </Link>
       </footer>
     </div>

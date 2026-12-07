@@ -1,83 +1,81 @@
-import { formatDate, formatPrice } from '../../config.js'
-
-function countItems(business) {
-  return business.categories.reduce((sum, c) => sum + c.items.length, 0)
-}
+import { translate } from '../../translations.js'
+import { formatDate, formatPrice, logoFor } from '../../config.js'
+import { billLines, businessPackage } from '../../prices.js'
 
 // A short number for the bill, made from the business id, like Q-2026-8B5B
 function billNumber(business) {
   return `Q-${new Date().getFullYear()}-${business._id.slice(-4).toUpperCase()}`
 }
 
-function Bill({ business }) {
-  const { fixedPrice, installationPerItem, annualPrice } = business.billing
-  const itemCount = countItems(business)
-
-  const lines = [{ label: 'إعداد المنيو الرقمي ورمز QR', quantity: 1, price: fixedPrice }]
-  if (installationPerItem > 0) {
-    lines.push({ label: 'تركيب الأصناف', quantity: itemCount, price: installationPerItem })
+// lang: the language the bill is printed in ('ar' or 'en')
+function Bill({ business, lang }) {
+  const t = (key, values) => translate(lang, key, values)
+  const packageName = t(`package.${businessPackage(business).id}`)
+  const labels = {
+    setup: t('doc.lineSetup'),
+    installation: t('doc.lineInstall', { package: packageName }),
+    annual: t('doc.lineAnnual', { package: packageName }),
   }
-  lines.push({ label: 'الاشتراك السنوي', quantity: 1, price: annualPrice })
-
+  const lines = billLines(business)
   const total = lines.reduce((sum, line) => sum + line.quantity * line.price, 0)
 
   return (
-    <div className="doc">
+    <div className="doc" lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <header className="doc-header">
-        <img src="/logo/logo-ar.svg" alt="كوينو" className="doc-logo" />
+        <img src={logoFor(lang)} alt="quenu" className="doc-logo" />
         <div className="doc-meta">
-          <h1>فاتورة</h1>
-          <span>رقم: <bdi>{billNumber(business)}</bdi></span>
-          <span>التاريخ: {formatDate(new Date())}</span>
+          <h1>{t('doc.bill')}</h1>
+          <span>{t('doc.number')}: <bdi>{billNumber(business)}</bdi></span>
+          <span>{t('doc.date')}: {formatDate(new Date(), lang)}</span>
         </div>
       </header>
 
       <section className="doc-parties">
         <div>
-          <h3>إلى</h3>
+          <h3>{t('doc.to')}</h3>
           <p><strong>{business.name}</strong></p>
           <p>{business.owner.name}</p>
           <p><bdi>{business.owner.phone}</bdi></p>
           <p><bdi>{business.owner.email}</bdi></p>
         </div>
         <div>
-          <h3>مدة الاشتراك</h3>
-          <p>من {formatDate(business.contract.startDate)}</p>
-          <p>إلى {formatDate(business.contract.endDate)}</p>
+          <h3>{t('doc.period')}</h3>
+          <p>{t('doc.from', { date: formatDate(business.contract.startDate, lang) })}</p>
+          <p>{t('doc.until', { date: formatDate(business.contract.endDate, lang) })}</p>
         </div>
       </section>
 
       <table className="doc-table">
         <thead>
           <tr>
-            <th>الوصف</th>
-            <th>الكمية</th>
-            <th>السعر</th>
-            <th>المجموع</th>
+            <th>{t('doc.description')}</th>
+            <th>{t('doc.quantity')}</th>
+            <th>{t('doc.price')}</th>
+            <th>{t('doc.amount')}</th>
           </tr>
         </thead>
         <tbody>
           {lines.map((line) => (
-            <tr key={line.label}>
-              <td>{line.label}</td>
+            <tr key={line.key}>
+              <td>{labels[line.key]}</td>
               <td>{line.quantity}</td>
-              <td>{formatPrice(line.price)}</td>
-              <td>{formatPrice(line.quantity * line.price)}</td>
+              <td>{formatPrice(line.price, lang)}</td>
+              <td>{formatPrice(line.quantity * line.price, lang)}</td>
             </tr>
           ))}
         </tbody>
         <tfoot>
           <tr>
-            <td colSpan="3">المجموع الكلي</td>
-            <td>{formatPrice(total)}</td>
+            <td colSpan="3">{t('doc.total')}</td>
+            <td>{formatPrice(total, lang)}</td>
           </tr>
         </tfoot>
       </table>
 
-      <p className="doc-note">الاشتراك السنوي بيتجدد كل سنة بنفس السعر إلا إذا اتفقنا على غير هيك.</p>
+      <p className="doc-note">{t('doc.billNote')}</p>
 
       <footer className="doc-footer">
-        <span>كوينو · منيو رقمي للمشاريع الصغيرة</span>
+        <span>{t('doc.footer')}</span>
         <bdi>qu-enu.com</bdi>
       </footer>
     </div>

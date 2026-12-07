@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
 import { uploadImage } from '../../adminApi.js'
+import { useLanguage } from '../../i18n.jsx'
 
 const MAX_SIZE = 2 * 1024 * 1024 // 2 MB, same as the server
 
 // value: the image path (or ''), onChange(path): called after upload or removal
 function ImageUpload({ value, onChange, canRemove = true, small = false }) {
+  const { t } = useLanguage()
   const inputRef = useRef(null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
@@ -15,7 +17,7 @@ function ImageUpload({ value, onChange, canRemove = true, small = false }) {
     if (!file) return
 
     if (file.size > MAX_SIZE) {
-      setError('الصورة أكبر من 2 ميغا')
+      setError(t('image.tooBig'))
       return
     }
 
@@ -25,7 +27,7 @@ function ImageUpload({ value, onChange, canRemove = true, small = false }) {
       const path = await uploadImage(file)
       onChange(path)
     } catch {
-      setError('ما قدرنا نرفع الصورة')
+      setError(t('image.failed'))
     } finally {
       setUploading(false)
     }
@@ -34,16 +36,16 @@ function ImageUpload({ value, onChange, canRemove = true, small = false }) {
   return (
     <div className={small ? 'image-upload small' : 'image-upload'}>
       <div className="image-upload-preview">
-        {value ? <img src={value} alt="" /> : <span>لا يوجد صورة</span>}
+        {value ? <img src={value} alt="" /> : <span>{t('image.none')}</span>}
       </div>
 
       <div className="image-upload-actions">
         <button type="button" className="secondary" onClick={() => inputRef.current.click()} disabled={uploading}>
-          {uploading ? 'جاري الرفع...' : value ? 'تغيير' : 'رفع صورة'}
+          {uploading ? t('image.uploading') : value ? t('image.change') : t('image.upload')}
         </button>
         {value && canRemove && (
           <button type="button" className="link" onClick={() => onChange('')}>
-            إزالة
+            {t('image.remove')}
           </button>
         )}
       </div>

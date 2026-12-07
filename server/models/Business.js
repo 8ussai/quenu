@@ -23,8 +23,8 @@ const businessSchema = new mongoose.Schema({
     },
     theme: {
         type: String,
-        enum: ['mint', 'light', 'dark'],
-        default: 'mint'
+        default: '#00B37E',
+        match: /^#[0-9a-fA-F]{6}$/,
     },
     owner: {
         name: {
@@ -63,16 +63,9 @@ const businessSchema = new mongoose.Schema({
         }]
     }],
     billing: {
-        fixedPrice: {
-            type: Number,
-            required: true
-        },
-        installationPerItem: {
-            type: Number,
-            default: 0,
-        },
-        annualPrice: {
-            type: Number,
+        package: { 
+            type: String,
+            enum: ['small', 'medium', 'large'],
             required: true
         }
     },
@@ -84,6 +77,11 @@ const businessSchema = new mongoose.Schema({
         endDate: {
             type: Date,
             required: true
+        },
+        years: {
+            type: Number,
+            required: true,
+            min: 1
         }
     },
     expiresAt: {

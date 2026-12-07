@@ -13,6 +13,7 @@ const businesses = [
     slug: "al-sham-restaurant",
     type: "restaurant",
     logo: "/uploads/sample-logo.jpg",
+    theme: "#00B37E",
     categories: [
       {
         name: "Grills",
@@ -31,8 +32,8 @@ const businesses = [
       },
     ],
     owner: { name: "Ahmad", phone: "0790000000", email: "ahmad@example.com" },
-    billing: { annualPrice: 100, fixedPrice: 50 },
-    contract: { startDate: today, endDate: oneYearFromNow },
+    billing: { package: "small" },
+    contract: { startDate: today, years: 1, endDate: oneYearFromNow },
     expiresAt: oneYearFromNow,
   },
   {
@@ -40,6 +41,7 @@ const businesses = [
     slug: "fresh-market",
     type: "market",
     logo: "/uploads/sample-logo-2.png",
+    theme: "#E85D04",
     categories: [
       {
         name: "Vegetables",
@@ -58,8 +60,8 @@ const businesses = [
       },
     ],
     owner: { name: "Sara", phone: "0780000000", email: "sara@example.com" },
-    billing: { annualPrice: 100, fixedPrice: 50 },
-    contract: { startDate: today, endDate: oneYearFromNow },
+    billing: { package: "small" },
+    contract: { startDate: today, years: 1, endDate: oneYearFromNow },
     expiresAt: oneYearFromNow,
   },
 ];

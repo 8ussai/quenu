@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
-<rect width="240" height="240" rx="53" fill="#00B37E"/><g transform="translate(52 52) scale(0.9)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.0 0.0 240.0 240.0" width="240" height="240">
+<rect x="0" y="0" width="240" height="240" rx="53" fill="#00B37E"/><g transform="translate(52 52) scale(0.9)">
   <mask id="im"><rect x="-10" y="-10" width="180" height="180" fill="#fff"/><rect x="102" y="102" width="58" height="58" rx="16" fill="#000"/></mask>
   <g mask="url(#im)" fill="#121614">
     <path fill-rule="evenodd" d="M32 0H108A32 32 0 0 1 140 32V108A32 32 0 0 1 108 140H32A32 32 0 0 1 0 108V32A32 32 0 0 1 32 0ZM46 36H94A10 10 0 0 1 104 46V94A10 10 0 0 1 94 104H46A10 10 0 0 1 36 94V46A10 10 0 0 1 46 36Z"/>

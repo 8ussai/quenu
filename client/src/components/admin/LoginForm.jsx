@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { savePassword } from '../../adminApi.js'
+import { useLanguage } from '../../i18n.jsx'
+import { logoFor } from '../../config.js'
+import LanguageSwitch from '../LanguageSwitch.jsx'
 
 function LoginForm({ onLogin }) {
+  const { t, lang } = useLanguage()
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -20,10 +24,10 @@ function LoginForm({ onLogin }) {
         savePassword(password)
         onLogin()
       } else {
-        setError('كلمة المرور غير صحيحة')
+        setError(t('login.wrong'))
       }
     } catch {
-      setError('ما قدرنا نتصل بالسيرفر')
+      setError(t('login.noServer'))
     } finally {
       setLoading(false)
     }
@@ -31,12 +35,14 @@ function LoginForm({ onLogin }) {
 
   return (
     <div className="login">
+      <div className="login-corner"><LanguageSwitch /></div>
+
       <form className="card login-form" onSubmit={handleSubmit}>
-        <img src="/logo/logo-ar.svg" alt="كوينو" className="login-logo" />
-        <h1>لوحة التحكم</h1>
+        <img src={logoFor(lang)} alt="quenu" className="login-logo" />
+        <h1>{t('admin.title')}</h1>
 
         <label>
-          كلمة المرور
+          {t('login.password')}
           <input
             type="password"
             dir="ltr"
@@ -50,7 +56,7 @@ function LoginForm({ onLogin }) {
         {error && <p className="error">{error}</p>}
 
         <button type="submit" disabled={loading}>
-          {loading ? 'جاري الدخول...' : 'دخول'}
+          {loading ? t('login.loading') : t('login.submit')}
         </button>
       </form>
     </div>

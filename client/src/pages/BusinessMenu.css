@@ -1,35 +1,38 @@
-/* Theme colours. Each menu uses one of these classes. */
-.theme-light {
-  --menu-bg: var(--snow);
+/* Menu colours. The admin picks one colour (--brand); menuTheme.js makes the
+   other --light-* and --dark-* colours from it. The menu follows the phone's dark mode. */
+.menu {
+  --menu-bg: var(--light-bg);
   --menu-surface: var(--white);
-  --menu-header: var(--white);
-  --menu-header-text: var(--ink);
+  --menu-header: var(--brand);
+  --menu-header-text: var(--on-brand);
   --menu-text: var(--ink);
   --menu-muted: var(--slate);
-  --menu-accent: var(--mint-dark);
-  --menu-border: var(--border);
+  --menu-accent: var(--light-accent);
+  --menu-chip: rgba(255, 255, 255, 0.8);
+  --menu-hairline: rgba(18, 22, 20, 0.08);
+  color-scheme: light;
 }
 
-.theme-mint {
-  --menu-bg: var(--mist);
-  --menu-surface: var(--white);
-  --menu-header: var(--mint);
-  --menu-header-text: var(--ink);
-  --menu-text: var(--ink);
-  --menu-muted: var(--slate);
-  --menu-accent: var(--mint-dark);
-  --menu-border: #C5E9D8;
-}
+@media (prefers-color-scheme: dark) {
+  .menu {
+    --menu-bg: var(--dark-bg);
+    --menu-surface: var(--dark-surface);
+    --menu-text: var(--white);
+    --menu-muted: #A8B2AE;
+    --menu-accent: var(--dark-accent);
+    --menu-chip: rgba(255, 255, 255, 0.12);
+    --menu-hairline: rgba(255, 255, 255, 0.1);
+    color-scheme: dark;
+  }
 
-.theme-dark {
-  --menu-bg: var(--ink);
-  --menu-surface: #1E2421;
-  --menu-header: #1E2421;
-  --menu-header-text: var(--white);
-  --menu-text: var(--white);
-  --menu-muted: #A8B2AE;
-  --menu-accent: var(--mint);
-  --menu-border: #2C3430;
+  .menu .segmented button.active {
+    background: rgba(255, 255, 255, 0.25);
+    color: var(--white);
+  }
+
+  .menu .segmented button {
+    color: inherit;
+  }
 }
 
 /* Page */
@@ -40,30 +43,44 @@
 }
 
 .menu-header {
+  position: relative;
   background: var(--menu-header);
   color: var(--menu-header-text);
-  border-bottom: 1px solid var(--menu-border);
-  padding: 32px 16px 24px;
+  padding: 48px 16px 32px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .menu-header h1 {
   margin: 0;
-  font-size: 28px;
+  font-size: 32px;
+  text-align: center;
 }
 
 .menu-logo {
-  width: 96px;
-  height: 96px;
+  width: 104px;
+  height: 104px;
   object-fit: contain;
-  border-radius: 20px;
+  border-radius: 26px;
   background: var(--white);
+  box-shadow: 0 10px 30px rgba(18, 22, 20, 0.15);
 }
 
-/* Category tabs */
+/* language switch in the top corner */
+.menu-corner {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+}
+
+.menu .segmented {
+  background: var(--menu-chip);
+  color: var(--menu-text);
+}
+
+/* Category tabs: frosted bar that stays at the top */
 .menu-tabs {
   position: sticky;
   top: 0;
@@ -73,23 +90,22 @@
   overflow-x: auto;
   /* lines the tabs up with the centred menu (720px wide) on big screens */
   padding: 12px max(16px, calc((100% - 720px) / 2 + 16px));
-  background: var(--menu-bg);
-  border-bottom: 1px solid var(--menu-border);
+  background: color-mix(in srgb, var(--menu-bg) 75%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--menu-hairline);
 }
 
-.menu-tabs a {
+.menu-tabs button {
   white-space: nowrap;
-  text-decoration: none;
   font-weight: 500;
   color: var(--menu-text);
-  background: var(--menu-surface);
-  border: 1px solid var(--menu-border);
-  border-radius: 999px;
-  padding: 6px 16px;
+  background: var(--menu-chip);
+  box-shadow: 0 1px 2px rgba(18, 22, 20, 0.06);
+  padding: 7px 18px;
 }
 
-.menu-tabs a:hover {
-  border-color: var(--menu-accent);
+.menu-tabs button:hover {
   color: var(--menu-accent);
 }
 
@@ -101,12 +117,12 @@
 }
 
 .menu-category {
-  scroll-margin-top: 64px;
+  scroll-margin-top: 72px;
 }
 
 .menu-category h2 {
-  font-size: 22px;
-  margin: 24px 0 12px;
+  font-size: 24px;
+  margin: 28px 0 14px;
 }
 
 .menu-items {
@@ -119,16 +135,16 @@
   display: flex;
   gap: 16px;
   background: var(--menu-surface);
-  border: 1px solid var(--menu-border);
   border-radius: var(--radius);
-  padding: 12px;
+  padding: 14px;
+  box-shadow: 0 1px 2px rgba(18, 22, 20, 0.04), 0 6px 18px rgba(18, 22, 20, 0.05);
 }
 
 .menu-item-image {
-  width: 96px;
-  height: 96px;
+  width: 100px;
+  height: 100px;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: 14px;
   flex-shrink: 0;
 }
 
@@ -172,11 +188,12 @@
 
 .menu-footer img {
   height: 22px;
-  opacity: 0.7;
+  opacity: 0.6;
 }
 
 /* Not found / expired / error */
 .menu-message {
+  position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -187,10 +204,10 @@
 }
 
 .menu-message h1 {
-  font-size: 24px;
-  margin: 16px 0 4px;
+  font-size: 26px;
+  margin: 20px 0 4px;
 }
 
 .menu-message-icon {
-  width: 56px;
+  width: 64px;
 }

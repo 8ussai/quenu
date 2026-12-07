@@ -1,13 +1,16 @@
 import ImageUpload from './ImageUpload.jsx'
 import { newCategory, newItem } from './menuParts.js'
+import { useLanguage } from '../../i18n.jsx'
 
 function CategoriesEditor({ categories, onChange }) {
+  const { t } = useLanguage()
+
   function updateCategory(index, changes) {
     onChange(categories.map((c, i) => (i === index ? { ...c, ...changes } : c)))
   }
 
   function removeCategory(index) {
-    if (!window.confirm('حذف هذا القسم وكل أصنافه؟')) return
+    if (!window.confirm(t('cat.confirmDelete'))) return
     onChange(categories.filter((_, i) => i !== index))
   }
 
@@ -40,14 +43,14 @@ function CategoriesEditor({ categories, onChange }) {
           <div className="category-head">
             <input
               className="category-name"
-              placeholder="اسم القسم، مثلاً: المشروبات"
+              placeholder={t('cat.namePlaceholder')}
               value={category.name}
               onChange={(e) => updateCategory(ci, { name: e.target.value })}
               required
             />
-            <button type="button" className="icon" onClick={() => moveCategory(ci, -1)} disabled={ci === 0} title="لفوق">↑</button>
-            <button type="button" className="icon" onClick={() => moveCategory(ci, 1)} disabled={ci === categories.length - 1} title="لتحت">↓</button>
-            <button type="button" className="link danger-text" onClick={() => removeCategory(ci)}>حذف القسم</button>
+            <button type="button" className="icon" onClick={() => moveCategory(ci, -1)} disabled={ci === 0} title={t('cat.up')}>↑</button>
+            <button type="button" className="icon" onClick={() => moveCategory(ci, 1)} disabled={ci === categories.length - 1} title={t('cat.down')}>↓</button>
+            <button type="button" className="link danger-text" onClick={() => removeCategory(ci)}>{t('cat.delete')}</button>
           </div>
 
           {category.items.map((item, ii) => (
@@ -57,7 +60,7 @@ function CategoriesEditor({ categories, onChange }) {
               <div className="item-fields">
                 <div className="item-line">
                   <input
-                    placeholder="اسم الصنف"
+                    placeholder={t('item.name')}
                     value={item.name}
                     onChange={(e) => updateItem(ci, ii, { name: e.target.value })}
                     required
@@ -67,7 +70,7 @@ function CategoriesEditor({ categories, onChange }) {
                     type="number"
                     min="0"
                     step="0.01"
-                    placeholder="السعر"
+                    placeholder={t('item.price')}
                     dir="ltr"
                     value={item.price}
                     onChange={(e) => updateItem(ci, ii, { price: e.target.value })}
@@ -75,22 +78,22 @@ function CategoriesEditor({ categories, onChange }) {
                   />
                 </div>
                 <input
-                  placeholder="وصف (اختياري)"
+                  placeholder={t('item.description')}
                   value={item.description || ''}
                   onChange={(e) => updateItem(ci, ii, { description: e.target.value })}
                 />
               </div>
 
-              <button type="button" className="icon" onClick={() => removeItem(ci, ii)} title="حذف الصنف">✕</button>
+              <button type="button" className="icon" onClick={() => removeItem(ci, ii)} title={t('item.delete')}>✕</button>
             </div>
           ))}
 
-          <button type="button" className="secondary" onClick={() => addItem(ci)}>+ صنف</button>
+          <button type="button" className="secondary" onClick={() => addItem(ci)}>{t('cat.addItem')}</button>
         </div>
       ))}
 
       <button type="button" className="secondary" onClick={() => onChange([...categories, newCategory()])}>
-        + قسم جديد
+        {t('cat.add')}
       </button>
     </div>
   )

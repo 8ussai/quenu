@@ -87,11 +87,21 @@ Open http://localhost:5173. Calls to `/api` and `/uploads` are passed to the ser
 
 ### 4. Before printing QR cards and contracts
 
-QR codes and contracts use the site's address. While developing it is `localhost:5173`, which only works on your computer. Create `client/.env` with the real address, then restart the client:
+QR codes and contracts use the site's address. While developing it is `localhost:5173`, which only works on your computer. Set the real address in `client/.env`, then restart the client:
 
 ```
 VITE_SITE_URL=https://qu-enu.com
 ```
+
+## Prices
+
+Prices are fixed in `client/.env`. When creating a menu the admin only chooses a package, and the bill and contract show these numbers:
+
+| | Package 1 (up to 100 items) | Package 2 (100 to 500) | Package 3 (more than 500) |
+|---|---|---|---|
+| Setup and QR code (once) | 80 JOD | 80 JOD | 80 JOD |
+| Installation (once) | 20 JOD | 35 JOD | 50 JOD |
+| Subscription (each year) | 50 JOD | 70 JOD | 100 JOD |
 
 ## Settings
 
@@ -99,6 +109,8 @@ VITE_SITE_URL=https://qu-enu.com
 |---|---|
 | Admin password | `ADMIN_PASSWORD` in `server/.env` |
 | Site address in QR codes and contracts | `VITE_SITE_URL` in `client/.env` |
+| Prices and packages | `client/.env` |
 | Currency | `CURRENCY` in `client/src/config.js` |
-| Contract terms | `contractTerms()` in `client/src/components/admin/Contract.jsx` |
+| Site text (Arabic and English) | `client/src/translations.js` |
+| Contract terms (Arabic and English) | `contractTerms()` in `client/src/components/admin/Contract.jsx` |
 | Brand colours | top of `client/src/index.css` |

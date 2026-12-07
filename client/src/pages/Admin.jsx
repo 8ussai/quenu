@@ -4,9 +4,11 @@ import LoginForm from '../components/admin/LoginForm.jsx'
 import RequestsTab from '../components/admin/RequestsTab.jsx'
 import BusinessesTab from '../components/admin/BusinessesTab.jsx'
 import { adminFetch, clearPassword, getPassword } from '../adminApi.js'
+import { useLanguage } from '../i18n.jsx'
 import './Admin.css'
 
 function Admin() {
+  const { t } = useLanguage()
   const [loggedIn, setLoggedIn] = useState(Boolean(getPassword()))
   const [section, setSection] = useState('requests')
   const [requests, setRequests] = useState([])
@@ -37,8 +39,8 @@ function Admin() {
 
   const newCount = requests.filter((r) => r.status === 'new').length
   const links = [
-    { id: 'requests', label: 'الطلبات', badge: newCount },
-    { id: 'businesses', label: 'المنيوهات' },
+    { id: 'requests', label: t('admin.requests'), badge: newCount },
+    { id: 'businesses', label: t('admin.businesses') },
   ]
 
   return (
@@ -48,7 +50,7 @@ function Admin() {
         section={section}
         onChange={setSection}
         onLogoClick={() => setSection('requests')}
-        footer={<button className="logout" onClick={logout}>تسجيل الخروج</button>}
+        footer={<button className="logout" onClick={logout}>{t('admin.logout')}</button>}
       />
 
       <main className="layout-main">

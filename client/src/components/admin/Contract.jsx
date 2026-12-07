@@ -1,78 +1,97 @@
-import { SITE_URL, formatDate, formatPrice } from '../../config.js'
+import { translate } from '../../translations.js'
+import { SITE_URL, formatDate, formatPrice, logoFor } from '../../config.js'
+import { SETUP_PRICE, businessPackage } from '../../prices.js'
 
 // ---------------------------------------------------------------
 // PLACEHOLDER WORDING: replace these terms with your real contract.
-// Each term is one numbered paragraph. "b" is the business.
+// Each term is one numbered paragraph, in Arabic and in English.
 // ---------------------------------------------------------------
-function contractTerms(b, menuUrl) {
-  const terms = [
-    `مدة هذا العقد من ${formatDate(b.contract.startDate)} إلى ${formatDate(b.contract.endDate)}.`,
-    `يلتزم الطرف الأول بتجهيز منيو رقمي للطرف الثاني على الرابط ${menuUrl}، مع رمز QR خاص فيه.`,
-    `يدفع الطرف الثاني رسوم إعداد ثابتة قيمتها ${formatPrice(b.billing.fixedPrice)}، واشتراك سنوي قيمته ${formatPrice(b.billing.annualPrice)}.`,
-  ]
-  if (b.billing.installationPerItem > 0) {
-    terms.push(`يدفع الطرف الثاني رسوم تركيب قيمتها ${formatPrice(b.billing.installationPerItem)} عن كل صنف يتم إضافته للمنيو.`)
+function contractTerms(b, menuUrl, lang) {
+  const date = (d) => formatDate(d, lang)
+  const price = (p) => formatPrice(p, lang)
+  const pack = businessPackage(b)
+  const years = b.contract.years || 1
+  const yearsText = years === 1 ? translate(lang, 'years.one') : years === 2 ? translate(lang, 'years.two') : translate(lang, 'years.many', { n: years })
+
+  if (lang === 'en') {
+    return [
+      `This contract runs for ${yearsText}, from ${date(b.contract.startDate)} to ${date(b.contract.endDate)}.`,
+      `The first party sets up a digital menu for the second party at ${menuUrl}, with its own QR code.`,
+      `The second party pays a one-time setup fee of ${price(SETUP_PRICE)} and an installation fee of ${price(pack.installation)} for the "${translate('en', `package.${pack.id}`)}" package (${translate('en', `package.${pack.id}Items`)}).`,
+      `The second party pays an annual subscription of ${price(pack.annual)} for each year of the contract.`,
+      'Any change to the menu (items, prices or photos) is made by the first party at the second party\'s request.',
+      'The second party is responsible for the accuracy of the prices and information it sends, and for its right to use the logo and photos.',
+      `The menu stays online until ${date(b.expiresAt)}. If the subscription is not renewed, it is taken offline after that date.`,
+      'Either party may end the contract with 30 days\' written notice. Fees already paid for the current period are not refunded.',
+    ]
   }
-  terms.push(
+
+  return [
+    `مدة هذا العقد ${yearsText}، من ${date(b.contract.startDate)} إلى ${date(b.contract.endDate)}.`,
+    `يلتزم الطرف الأول بتجهيز منيو رقمي للطرف الثاني على الرابط ${menuUrl}، مع رمز QR خاص فيه.`,
+    `يدفع الطرف الثاني رسوم إعداد ثابتة قيمتها ${price(SETUP_PRICE)}، ورسوم تركيب قيمتها ${price(pack.installation)} حسب "${translate('ar', `package.${pack.id}`)}" (${translate('ar', `package.${pack.id}Items`)}).`,
+    `يدفع الطرف الثاني اشتراكاً سنوياً قيمته ${price(pack.annual)} عن كل سنة من مدة العقد.`,
     'أي تعديل على المنيو (الأصناف أو الأسعار أو الصور) بيتم عن طريق الطرف الأول بناءً على طلب الطرف الثاني.',
     'الطرف الثاني مسؤول عن صحة الأسعار والمعلومات اللي بيرسلها، وعن حقه باستخدام الشعار والصور.',
-    `بيبقى المنيو ظاهر لغاية ${formatDate(b.expiresAt)}، وإذا ما تجدد الاشتراك بيتوقف عرضه بعد هذا التاريخ.`,
+    `بيبقى المنيو ظاهر لغاية ${date(b.expiresAt)}، وإذا ما تجدد الاشتراك بيتوقف عرضه بعد هذا التاريخ.`,
     'لأي طرف إنهاء العقد بإشعار مكتوب قبل 30 يوم، ولا تسترد الرسوم المدفوعة عن المدة الحالية.',
-  )
-  return terms
+  ]
 }
 
-function Contract({ business }) {
+// lang: the language the contract is printed in ('ar' or 'en')
+function Contract({ business, lang }) {
+  const t = (key, values) => translate(lang, key, values)
   const menuUrl = `${SITE_URL.replace(/^https?:\/\//, '')}/${business.slug}`
-  const terms = contractTerms(business, menuUrl)
+  const terms = contractTerms(business, menuUrl, lang)
+  const dots = '............................'
 
   return (
-    <div className="doc">
+    <div className="doc" lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <header className="doc-header">
-        <img src="/logo/logo-ar.svg" alt="كوينو" className="doc-logo" />
+        <img src={logoFor(lang)} alt="quenu" className="doc-logo" />
         <div className="doc-meta">
-          <h1>عقد اشتراك</h1>
-          <span>التاريخ: {formatDate(new Date())}</span>
+          <h1>{t('doc.contract')}</h1>
+          <span>{t('doc.date')}: {formatDate(new Date(), lang)}</span>
         </div>
       </header>
 
       <section className="doc-parties">
         <div>
-          <h3>الطرف الأول</h3>
-          <p><strong>كوينو</strong></p>
-          <p>منيو رقمي للمشاريع الصغيرة</p>
+          <h3>{t('doc.party1')}</h3>
+          <p><strong>{t('doc.quenu')}</strong></p>
+          <p>{t('doc.tagline')}</p>
           <p><bdi>qu-enu.com</bdi></p>
         </div>
         <div>
-          <h3>الطرف الثاني</h3>
+          <h3>{t('doc.party2')}</h3>
           <p><strong>{business.owner.name}</strong></p>
-          <p>صاحب {business.type === 'market' ? 'سوق' : 'مطعم'} "{business.name}"</p>
+          <p>{t('doc.ownerOf', { type: t(`type.${business.type}`).toLowerCase(), name: business.name })}</p>
           <p><bdi>{business.owner.phone}</bdi> · <bdi>{business.owner.email}</bdi></p>
         </div>
       </section>
 
-      <h2 className="doc-section-title">بنود العقد</h2>
+      <h2 className="doc-section-title">{t('doc.terms')}</h2>
       <ol className="doc-terms">
-        {terms.map((term) => <li key={term}>{term}</li>)}
+        {terms.map((term) => <li key={term}><bdi>{term}</bdi></li>)}
       </ol>
 
       <section className="doc-signatures">
         <div>
-          <h3>الطرف الأول</h3>
-          <p>الاسم: ............................</p>
-          <p>التوقيع: ..........................</p>
-          <p>التاريخ: ..........................</p>
+          <h3>{t('doc.party1')}</h3>
+          <p>{t('doc.name')}: {dots}</p>
+          <p>{t('doc.signature')}: {dots}</p>
+          <p>{t('doc.date')}: {dots}</p>
         </div>
         <div>
-          <h3>الطرف الثاني</h3>
-          <p>الاسم: {business.owner.name}</p>
-          <p>التوقيع: ..........................</p>
-          <p>التاريخ: ..........................</p>
+          <h3>{t('doc.party2')}</h3>
+          <p>{t('doc.name')}: {business.owner.name}</p>
+          <p>{t('doc.signature')}: {dots}</p>
+          <p>{t('doc.date')}: {dots}</p>
         </div>
       </section>
 
       <footer className="doc-footer">
-        <span>كوينو · منيو رقمي للمشاريع الصغيرة</span>
+        <span>{t('doc.footer')}</span>
         <bdi>qu-enu.com</bdi>
       </footer>
     </div>

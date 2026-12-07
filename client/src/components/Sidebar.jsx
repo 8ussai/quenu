@@ -1,12 +1,20 @@
+import { useLanguage } from '../i18n.jsx'
+import { logoFor } from '../config.js'
+import LanguageSwitch from './LanguageSwitch.jsx'
 import './Sidebar.css'
 
 // links: [{ id, label, badge }]  (badge is optional)
 function Sidebar({ links, section, onChange, onLogoClick, footer }) {
+  const { lang } = useLanguage()
+
   return (
-    <aside className="sidebar">
-      <button className="sidebar-logo" onClick={onLogoClick}>
-        <img src="/logo/logo-ar.svg" alt="كوينو" />
-      </button>
+    <aside className="sidebar frosted">
+      <div className="sidebar-top">
+        <button className="sidebar-logo" onClick={onLogoClick}>
+          <img src={logoFor(lang)} alt="quenu" />
+        </button>
+        <LanguageSwitch />
+      </div>
 
       <nav className="sidebar-links">
         {links.map((link) => (

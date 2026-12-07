@@ -1,13 +1,16 @@
 import { Link } from 'react-router-dom'
+import { useLanguage } from '../i18n.jsx'
 
 function BusinessList({ title, businesses, loading }) {
+  const { t } = useLanguage()
+
   return (
     <div>
       <h1>{title}</h1>
 
-      {loading && <p>جاري التحميل...</p>}
+      {loading && <p>{t('loading')}</p>}
 
-      {!loading && businesses.length === 0 && <p>لا يوجد شيء هنا حالياً.</p>}
+      {!loading && businesses.length === 0 && <p>{t('list.empty')}</p>}
 
       <div className="business-grid">
         {businesses.map((business) => (

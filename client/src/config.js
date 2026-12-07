@@ -5,12 +5,24 @@
 // otherwise the current address is used (localhost while developing).
 export const SITE_URL = import.meta.env.VITE_SITE_URL || window.location.origin
 
-export const CURRENCY = 'د.أ'
+const CURRENCY = { ar: 'د.أ', en: 'JOD' }
+const LOCALE = { ar: 'ar-u-nu-latn', en: 'en-GB' }
 
-export function formatPrice(price) {
-  return `${Number(price).toFixed(2)} ${CURRENCY}`
+// 5 -> "5.00 د.أ" in Arabic, "JOD 5.00" in English
+export function formatPrice(price, lang = 'ar') {
+  const amount = Number(price).toFixed(2)
+  return lang === 'ar' ? `${amount} ${CURRENCY.ar}` : `${CURRENCY.en} ${amount}`
 }
 
-export function formatDate(date) {
-  return new Date(date).toLocaleDateString('ar-u-nu-latn', { dateStyle: 'long' })
+export function formatDate(date, lang = 'ar', style = 'long') {
+  return new Date(date).toLocaleDateString(LOCALE[lang], { dateStyle: style })
+}
+
+export function formatDateTime(date, lang = 'ar') {
+  return new Date(date).toLocaleString(LOCALE[lang], { dateStyle: 'medium', timeStyle: 'short' })
+}
+
+// The logo for each language (and light versions for dark backgrounds)
+export function logoFor(lang, light = false) {
+  return `/logo/logo-${lang}${light ? '-light' : ''}.svg`
 }
