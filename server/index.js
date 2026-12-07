@@ -15,6 +15,8 @@ const uploadsDir = path.join(__dirname, 'uploads');
 fs.mkdirSync(uploadsDir, { recursive: true });
 
 app.use('/uploads', express.static(uploadsDir));
+app.use("/api/businesses", require("./routes/businesses"));
+app.use("/api/requests", require("./routes/requests"));
 
 app.get('/api/health', (req, res) => {
   res.json({ ok: true });
