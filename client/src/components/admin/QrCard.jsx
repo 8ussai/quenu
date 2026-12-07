@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { drawQrCard } from './drawQrCard.js'
-
-// The address printed in the QR code. Set VITE_SITE_URL in client/.env (for example https://qu-enu.com)
-// so cards printed on your computer don't point to localhost.
-const SITE_URL = import.meta.env.VITE_SITE_URL || window.location.origin
+import { SITE_URL } from '../../config.js'
 
 function QrCard({ business, onClose }) {
   const canvasRef = useRef(null)

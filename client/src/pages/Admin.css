@@ -205,6 +205,7 @@ button.icon:hover:not(:disabled) {
 
 .business-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 16px;
   padding: 16px;
@@ -235,9 +236,14 @@ button.icon:hover:not(:disabled) {
   gap: 4px;
 }
 
+/* buttons get their own row under the business */
 .business-row-actions {
+  flex-basis: 100%;
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--snow);
 }
 
 .status {
@@ -512,10 +518,6 @@ button.icon:hover:not(:disabled) {
     grid-template-columns: 1fr;
   }
 
-  .business-row {
-    flex-wrap: wrap;
-  }
-
   .business-row-info {
     flex-basis: calc(100% - 72px);
   }
@@ -523,10 +525,6 @@ button.icon:hover:not(:disabled) {
   .business-row-expiry {
     flex-direction: row;
     align-items: center;
-  }
-
-  .business-row-actions {
-    margin-inline-start: auto;
   }
 
   .item-row {

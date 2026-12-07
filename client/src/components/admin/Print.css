@@ -1,0 +1,206 @@
+/* Bill and contract: one A4 page */
+.doc {
+  background: var(--white);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.7;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.doc h1,
+.doc h2,
+.doc h3,
+.doc p {
+  margin: 0;
+}
+
+.doc p {
+  color: var(--ink);
+}
+
+.doc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 20px;
+  border-bottom: 3px solid var(--mint);
+}
+
+.doc-logo {
+  height: 40px;
+}
+
+.doc-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--slate);
+}
+
+.doc-meta h1 {
+  font-size: 28px;
+  color: var(--ink);
+}
+
+.doc-parties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.doc-parties > div,
+.doc-signatures > div {
+  background: var(--snow);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.doc h3 {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mint-dark);
+  margin-bottom: 4px;
+}
+
+/* Bill table */
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.doc-table th {
+  background: var(--ink);
+  color: var(--white);
+  font-weight: 500;
+  text-align: right;
+  padding: 10px 12px;
+}
+
+.doc-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.doc-table th:not(:first-child),
+.doc-table td:not(:first-child) {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.doc-table tfoot td {
+  font-weight: 700;
+  font-size: 16px;
+  border-bottom: none;
+  background: var(--mist);
+}
+
+.doc-note {
+  color: var(--slate) !important;
+  font-size: 13px;
+}
+
+/* Contract */
+.doc-section-title {
+  font-size: 18px;
+}
+
+.doc-terms {
+  margin: 0;
+  padding-right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.doc-signatures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.doc-signatures p {
+  margin-top: 10px;
+}
+
+.doc-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  color: var(--slate);
+  font-size: 12px;
+}
+
+/* Preview inside the window */
+.modal.modal-wide {
+  max-width: 820px;
+}
+
+.doc-preview {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* Printing: show only the document */
+.print-only {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+/* only while a bill or contract is open; printing other pages works as normal */
+@media print {
+  :root:has(.print-only),
+  body:has(.print-only) {
+    background: white;
+  }
+
+  body:has(.print-only) #root {
+    display: none;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  .print-only .doc {
+    padding: 0;
+    min-height: calc(297mm - 24mm);
+  }
+
+  /* keep background colours (table header, boxes) when printing */
+  .print-only * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* phones only, so printing on narrow paper keeps two columns */
+@media screen and (max-width: 768px) {
+  .doc {
+    padding: 20px;
+  }
+
+  .doc-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .doc-meta {
+    align-items: flex-start;
+  }
+
+  .doc-parties,
+  .doc-signatures {
+    grid-template-columns: 1fr;
+  }
+}

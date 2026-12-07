@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { formatPrice } from '../config.js'
 import './BusinessMenu.css'
-
-const CURRENCY = 'د.أ'
-
-function formatPrice(price) {
-  return `${Number(price).toFixed(2)} ${CURRENCY}`
-}
 
 function BusinessMenu() {
   const { slug } = useParams()
