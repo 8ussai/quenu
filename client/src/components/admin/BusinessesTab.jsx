@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { adminFetch } from '../../adminApi.js'
 import BusinessForm from './BusinessForm.jsx'
+import QrCard from './QrCard.jsx'
 
 const typeLabels = { restaurant: 'مطعم', market: 'سوق' }
 const DAY = 24 * 60 * 60 * 1000
@@ -19,6 +20,7 @@ function expiryStatus(expiresAt) {
 function BusinessesTab({ businesses, setBusinesses, loading, error }) {
   const [editing, setEditing] = useState(null) // null = list, 'new' = new form, or the business being edited
   const [actionError, setActionError] = useState('')
+  const [qrBusiness, setQrBusiness] = useState(null) // the business whose QR card is open
 
   function openForm(value) {
     setEditing(value)
@@ -84,6 +86,7 @@ function BusinessesTab({ businesses, setBusinesses, loading, error }) {
               </div>
 
               <div className="business-row-actions">
+                <button className="secondary" onClick={() => setQrBusiness(business)}>QR</button>
                 <button className="secondary" onClick={() => openForm(business)}>تعديل</button>
                 <button className="danger" onClick={() => deleteBusiness(business)}>حذف</button>
               </div>
@@ -91,6 +94,8 @@ function BusinessesTab({ businesses, setBusinesses, loading, error }) {
           )
         })}
       </div>
+
+      {qrBusiness && <QrCard business={qrBusiness} onClose={() => setQrBusiness(null)} />}
     </div>
   )
 }
