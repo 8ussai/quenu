@@ -1,23 +1,37 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Sidebar from '../components/Sidebar.jsx'
 import Intro from '../components/Intro.jsx'
+import Features from '../components/Features.jsx'
+import Pricing from '../components/Pricing.jsx'
+import Faq from '../components/Faq.jsx'
 import JoinForm from '../components/JoinForm.jsx'
-import BusinessList from '../components/BusinessList.jsx'
 import { useLanguage } from '../i18n.jsx'
+import { logoFor } from '../config.js'
 import './Home.css'
 
-function Home() {
-  const { t } = useLanguage()
-  const [section, setSection] = useState('intro')
-  const [businesses, setBusinesses] = useState([])
-  const [loading, setLoading] = useState(true)
+const YEAR = new Date().getFullYear() // for the copyright line
 
+// Smooth scroll to a part of the page, without changing the address
+function scrollToId(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+// Businesses as sidebar sublist items
+function toLinks(businesses) {
+  return businesses.map((b) => ({ id: b._id, label: b.name, image: b.logo, to: `/${b.slug}` }))
+}
+
+function Home() {
+  const { t, lang } = useLanguage()
+  const [businesses, setBusinesses] = useState([])
+
+  // the server sends them newest first
   useEffect(() => {
     fetch('/api/businesses')
       .then((res) => res.json())
       .then((data) => setBusinesses(data))
       .catch(() => setBusinesses([]))
-      .finally(() => setLoading(false))
   }, [])
 
   const restaurants = businesses.filter((b) => b.type === 'restaurant')
@@ -25,29 +39,57 @@ function Home() {
 
   const links = [
     { id: 'join', label: t('nav.join') },
-    { id: 'restaurants', label: t('nav.restaurants') },
-    { id: 'markets', label: t('nav.markets') },
+    { id: 'restaurants', label: t('nav.restaurants'), children: toLinks(restaurants) },
+    { id: 'markets', label: t('nav.markets'), children: toLinks(markets) },
   ]
 
   return (
     <div className="layout">
-      <Sidebar links={links} section={section} onChange={setSection} onLogoClick={() => setSection('intro')} />
+      <Sidebar
+        links={links}
+        onChange={(id) => scrollToId(id)}
+        onLogoClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      />
 
       <main className="layout-main">
-        {section === 'intro' && (
+        <div className="home">
           <Intro
             restaurantsCount={restaurants.length}
             marketsCount={markets.length}
-            onJoin={() => setSection('join')}
+            onJoin={() => scrollToId('join')}
+            onPrices={() => scrollToId('pricing')}
           />
-        )}
-        {section === 'join' && <JoinForm />}
-        {section === 'restaurants' && (
-          <BusinessList title={t('nav.restaurants')} businesses={restaurants} loading={loading} />
-        )}
-        {section === 'markets' && (
-          <BusinessList title={t('nav.markets')} businesses={markets} loading={loading} />
-        )}
+
+          <Features />
+
+          <Pricing onChoose={() => scrollToId('join')} />
+
+          {businesses.length > 0 && (
+            <section className="home-section">
+              <h2>{t('partners.title')}</h2>
+              <div className="partners">
+                {businesses.map((b) => (
+                  <Link to={`/${b.slug}`} className="partner" key={b._id} title={b.name}>
+                    <img src={b.logo} alt={b.name} />
+                    <span>{b.name}</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <Faq />
+
+          <footer className="home-footer" id="join">
+            <JoinForm />
+
+            <div className="footer-bottom">
+              <img src={logoFor(lang)} alt="quenu" />
+              <span>{t('footer.rights', { year: YEAR })}</span>
+              <bdi>qu-enu.com</bdi>
+            </div>
+          </footer>
+        </div>
       </main>
     </div>
   )

@@ -6,8 +6,8 @@
 
 .layout-main {
   flex: 1;
+  min-width: 0;
   padding: 48px;
-  max-width: 1000px;
 }
 
 /* Sidebar: frosted, stays in place while the page scrolls */
@@ -15,13 +15,14 @@
   position: sticky;
   top: 0;
   height: 100vh;
-  width: 260px;
+  width: 270px;
   flex-shrink: 0;
   border-inline-end: 1px solid var(--hairline);
   padding: 24px 16px;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 28px;
+  overflow-y: auto;
 }
 
 .sidebar-top {
@@ -29,21 +30,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-inline-start: 8px;
+  padding-inline-start: 6px;
 }
 
-.sidebar-logo {
+.sidebar-logo,
+.sidebar-logo:hover {
   background: none;
   padding: 0;
   border-radius: 8px;
-}
-
-.sidebar-logo:hover {
-  background: none;
+  min-width: 0;
 }
 
 .sidebar-logo img {
-  height: 32px;
+  height: 28px;
   display: block;
 }
 
@@ -54,12 +53,13 @@
 }
 
 .sidebar-link {
+  width: 100%;
   background: none;
   color: var(--ink);
   text-align: start;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 8px;
   border-radius: var(--radius-small);
   padding: 10px 14px;
   font-weight: 400;
@@ -80,6 +80,7 @@
 }
 
 .sidebar-badge {
+  margin-inline-start: auto;
   background: var(--mint);
   color: var(--white);
   font-size: 12px;
@@ -87,40 +88,149 @@
   padding: 1px 8px;
 }
 
+/* the arrow points to the reading direction when closed, and down when open */
+.sidebar-arrow {
+  margin-inline-start: auto;
+  color: var(--slate);
+  font-size: 20px;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+
+[dir='rtl'] .sidebar-arrow {
+  transform: scaleX(-1);
+}
+
+.sidebar-arrow.open,
+[dir='rtl'] .sidebar-arrow.open {
+  transform: rotate(90deg);
+}
+
+/* Businesses under a category */
+.sidebar-sublist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 8px;
+  padding-inline-start: 14px;
+  animation: sublist-in 0.2s ease-out;
+}
+
+@keyframes sublist-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.sidebar-sublink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.sidebar-sublink:hover {
+  background: rgba(18, 22, 20, 0.05);
+}
+
+.sidebar-sublink img {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  object-fit: contain;
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--hairline);
+  flex-shrink: 0;
+}
+
+.sidebar-sublink span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-empty {
+  color: var(--slate);
+  font-size: 13px;
+  padding: 6px 10px;
+}
+
 .sidebar-footer {
   margin-top: auto;
 }
 
-/* Mobile: the sidebar becomes a frosted top bar */
+/* Menu button: only on phones */
+.sidebar-toggle {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .layout {
     flex-direction: column;
   }
 
   .layout-main {
-    padding: 24px 16px;
+    padding: 20px 16px;
   }
 
+  /* the sidebar becomes a top bar; the links open under it with the menu button */
   .sidebar {
     position: sticky;
     z-index: 5;
     height: auto;
+    max-height: 100vh;
     width: 100%;
     border-inline-end: none;
     border-bottom: 1px solid var(--hairline);
     padding: 12px 16px;
-    gap: 10px;
+    gap: 12px;
   }
 
-  .sidebar-links {
-    flex-direction: row;
-    overflow-x: auto;
+  .sidebar-top {
+    padding: 0;
   }
 
-  .sidebar-link {
-    white-space: nowrap;
-    gap: 8px;
-    padding: 8px 14px;
+  .sidebar-top .segmented {
+    margin-inline-start: auto;
+  }
+
+  .sidebar-toggle,
+  .sidebar-toggle:hover {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    width: 40px;
+    height: 36px;
+    padding: 0 10px;
+    background: none;
+  }
+
+  .sidebar-toggle span {
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ink);
+    transition: transform 0.2s;
+  }
+
+  .sidebar.open .sidebar-toggle span:first-child {
+    transform: translateY(4px) rotate(45deg);
+  }
+
+  .sidebar.open .sidebar-toggle span:last-child {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+
+  .sidebar-links,
+  .sidebar-footer {
+    display: none;
+  }
+
+  .sidebar.open .sidebar-links,
+  .sidebar.open .sidebar-footer {
+    display: flex;
   }
 
   .sidebar-footer {

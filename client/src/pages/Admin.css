@@ -145,21 +145,6 @@ button.danger:hover {
 }
 
 /* Shared admin bits */
-.muted {
-  color: var(--slate);
-  font-size: 14px;
-  font-weight: 400;
-}
-
-button.secondary {
-  background: var(--fill);
-  color: var(--ink);
-}
-
-button.secondary:hover {
-  background: var(--fill-hover);
-}
-
 button.link {
   background: none;
   color: var(--mint-dark);

@@ -1,17 +1,19 @@
 import { useLanguage } from '../i18n.jsx'
 
-function Intro({ restaurantsCount, marketsCount, onJoin }) {
+function Intro({ restaurantsCount, marketsCount, onJoin, onPrices }) {
   const { t } = useLanguage()
-  const steps = [1, 2, 3]
 
   return (
-    <div className="intro">
+    <>
       <section className="hero">
         <div className="hero-text">
           <span className="label">{t('intro.label')}</span>
           <h1>{t('intro.title')}</h1>
           <p>{t('intro.text')}</p>
-          <button onClick={onJoin}>{t('intro.cta')}</button>
+          <div className="hero-actions">
+            <button onClick={onJoin}>{t('intro.cta')}</button>
+            <button className="hero-secondary" onClick={onPrices}>{t('intro.prices')}</button>
+          </div>
         </div>
         <img src="/logo/symbol.svg" alt="" className="hero-symbol" />
       </section>
@@ -25,18 +27,12 @@ function Intro({ restaurantsCount, marketsCount, onJoin }) {
           <span className="stat-number">{marketsCount}</span>
           <span className="stat-label">{t('intro.markets')}</span>
         </div>
+        <div className="stat card">
+          <span className="stat-number" dir="ltr">24/7</span>
+          <span className="stat-label">{t('intro.always')}</span>
+        </div>
       </section>
-
-      <section className="steps">
-        {steps.map((n) => (
-          <div className="step card" key={n}>
-            <span className="step-number">{n}</span>
-            <h2>{t(`step${n}.title`)}</h2>
-            <p>{t(`step${n}.text`)}</p>
-          </div>
-        ))}
-      </section>
-    </div>
+    </>
   )
 }
 

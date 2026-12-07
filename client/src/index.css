@@ -82,6 +82,21 @@ button:disabled {
   transform: none;
 }
 
+button.secondary {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+button.secondary:hover {
+  background: var(--fill-hover);
+}
+
+.muted {
+  color: var(--slate);
+  font-size: 14px;
+  font-weight: 400;
+}
+
 /* Inputs: filled, no border, mint ring when focused */
 input, textarea, select {
   font: inherit;
@@ -139,6 +154,27 @@ input::placeholder, textarea::placeholder {
 
 .segmented button:hover {
   background: rgba(255, 255, 255, 0.6);
+}
+
+/* language switch: both buttons the same size, letters centred */
+.language-switch {
+  flex-shrink: 0;
+}
+
+.language-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  min-width: 40px;
+  padding: 0 10px;
+  line-height: 1;
+  font-size: 13px;
+}
+
+.language-switch button[lang='ar'] {
+  font-size: 16px;
+  padding-bottom: 3px; /* the letter ع sits low; this centres it */
 }
 
 .segmented button.active {
