@@ -5,7 +5,7 @@ function countItems(business) {
 }
 
 // A short number for the bill, made from the business id, like Q-2026-8B5B
-export function billNumber(business) {
+function billNumber(business) {
   return `Q-${new Date().getFullYear()}-${business._id.slice(-4).toUpperCase()}`
 }
 

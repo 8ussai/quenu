@@ -17,3 +17,88 @@ A website for creating digital menus for small businesses. A business builds its
 موقع لإنشاء منيو رقمي للمشاريع الصغيرة. المشروع يجهّز المنيو مرة وحدة ويشاركه كرمز QR: الزبون بمسحه وبتطلع المنيو على جواله.
 
 [qu-enu.com](https://qu-enu.com)
+
+## Pages
+
+| Page | What it is |
+|---|---|
+| `/home` | Introduction, the "be part of us" form, and lists of restaurants and markets |
+| `/<slug>` | A business's menu, for example `/al-sham-restaurant` |
+| `/admin` | Admin panel (password): join requests, menus, QR cards, bills and contracts |
+
+## Built with
+
+MERN: **MongoDB** (local), **Express**, **React** (Vite) and **Node.js**.
+
+```
+server/   Express API: models, routes, uploaded images
+client/   React website
+```
+
+## Running the project
+
+### 1. Install
+
+- [Node.js](https://nodejs.org) 20 or newer
+- [MongoDB Community Server](https://www.mongodb.com/try/download/community), running on your computer
+
+### 2. Server
+
+```bash
+cd server
+npm install
+```
+
+Create `server/.env`:
+
+```
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/quenu
+ADMIN_PASSWORD=choose-a-password
+```
+
+Optional sample data (one restaurant and one market):
+
+```bash
+npm run seed
+```
+
+The sample images are not in git. Put three images named `sample-logo.jpg`, `sample-logo-2.png` and `sample-item.webp` in `server/uploads/`, or the sample menus will show broken images.
+
+Start the server:
+
+```bash
+npm run dev
+```
+
+It runs on http://localhost:5000. Check http://localhost:5000/api/health shows `{"ok":true}`.
+
+### 3. Client
+
+In a second terminal:
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. Calls to `/api` and `/uploads` are passed to the server.
+
+### 4. Before printing QR cards and contracts
+
+QR codes and contracts use the site's address. While developing it is `localhost:5173`, which only works on your computer. Create `client/.env` with the real address, then restart the client:
+
+```
+VITE_SITE_URL=https://qu-enu.com
+```
+
+## Settings
+
+| What | Where |
+|---|---|
+| Admin password | `ADMIN_PASSWORD` in `server/.env` |
+| Site address in QR codes and contracts | `VITE_SITE_URL` in `client/.env` |
+| Currency | `CURRENCY` in `client/src/config.js` |
+| Contract terms | `contractTerms()` in `client/src/components/admin/Contract.jsx` |
+| Brand colours | top of `client/src/index.css` |

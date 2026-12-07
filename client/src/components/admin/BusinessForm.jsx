@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { adminFetch } from '../../adminApi.js'
 import ImageUpload from './ImageUpload.jsx'
-import CategoriesEditor, { newCategory } from './CategoriesEditor.jsx'
+import CategoriesEditor from './CategoriesEditor.jsx'
+import { newCategory } from './menuParts.js'
 
 const themes = [
   { id: 'mint', label: 'نعناعي', colors: ['#00B37E', '#DDF5EA'] },
@@ -88,9 +89,12 @@ function BusinessForm({ business, onSaved, onCancel }) {
     if (!form.logo) return setError('ارفع شعار المشروع.')
     if (form.categories.length === 0) return setError('أضف قسم واحد على الأقل.')
 
-    // remove fields the server doesn't need
-    const { _id, __v, createdAt, updatedAt, ...body } = form
-    const cleanBody = JSON.parse(JSON.stringify(body, (key, value) => (key === '_key' ? undefined : value)))
+    // remove fields the server doesn't need (_key is only used by React)
+    const cleanBody = JSON.parse(JSON.stringify(form, (key, value) => (key === '_key' ? undefined : value)))
+    delete cleanBody._id
+    delete cleanBody.__v
+    delete cleanBody.createdAt
+    delete cleanBody.updatedAt
 
     setSaving(true)
     try {
