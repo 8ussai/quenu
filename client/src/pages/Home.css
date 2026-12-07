@@ -1,57 +1,3 @@
-.home {
-  display: flex;
-  min-height: 100vh;
-}
-
-/* Sidebar */
-.sidebar {
-  width: 240px;
-  background: var(--white);
-  border-left: 1px solid var(--border);
-  padding: 24px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-}
-
-.sidebar-logo {
-  background: none;
-  padding: 0 8px;
-  text-align: right;
-}
-
-.sidebar-logo img {
-  height: 36px;
-}
-
-.sidebar-links {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.sidebar-link {
-  background: none;
-  color: var(--slate);
-  text-align: right;
-}
-
-.sidebar-link:hover {
-  background: var(--snow);
-}
-
-.sidebar-link.active {
-  background: var(--mist);
-  color: var(--mint-dark);
-}
-
-/* Main area */
-.home-main {
-  flex: 1;
-  padding: 40px;
-  max-width: 960px;
-}
-
 /* Intro */
 .hero {
   background: var(--ink);
@@ -184,31 +130,6 @@
 
 /* Mobile */
 @media (max-width: 768px) {
-  .home {
-    flex-direction: column;
-  }
-
-  .sidebar {
-    width: 100%;
-    border-left: none;
-    border-bottom: 1px solid var(--border);
-    padding: 16px;
-    gap: 12px;
-  }
-
-  .sidebar-links {
-    flex-direction: row;
-    overflow-x: auto;
-  }
-
-  .sidebar-link {
-    white-space: nowrap;
-  }
-
-  .home-main {
-    padding: 24px 16px;
-  }
-
   .hero {
     padding: 32px 24px;
   }

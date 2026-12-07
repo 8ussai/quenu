@@ -1,13 +1,10 @@
-const links = [
-  { id: 'join', label: 'كن جزءاً منا' },
-  { id: 'restaurants', label: 'المطاعم' },
-  { id: 'markets', label: 'الأسواق' },
-]
+import './Sidebar.css'
 
-function Sidebar({ section, onChange }) {
+// links: [{ id, label, badge }]  (badge is optional)
+function Sidebar({ links, section, onChange, onLogoClick, footer }) {
   return (
     <aside className="sidebar">
-      <button className="sidebar-logo" onClick={() => onChange('intro')}>
+      <button className="sidebar-logo" onClick={onLogoClick}>
         <img src="/logo/logo-ar.svg" alt="كوينو" />
       </button>
 
@@ -19,9 +16,12 @@ function Sidebar({ section, onChange }) {
             onClick={() => onChange(link.id)}
           >
             {link.label}
+            {link.badge > 0 && <span className="sidebar-badge">{link.badge}</span>}
           </button>
         ))}
       </nav>
+
+      {footer && <div className="sidebar-footer">{footer}</div>}
     </aside>
   )
 }

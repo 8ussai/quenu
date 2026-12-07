@@ -5,6 +5,12 @@ import JoinForm from '../components/JoinForm.jsx'
 import BusinessList from '../components/BusinessList.jsx'
 import './Home.css'
 
+const links = [
+  { id: 'join', label: 'كن جزءاً منا' },
+  { id: 'restaurants', label: 'المطاعم' },
+  { id: 'markets', label: 'الأسواق' },
+]
+
 function Home() {
   const [section, setSection] = useState('intro')
   const [businesses, setBusinesses] = useState([])
@@ -22,10 +28,15 @@ function Home() {
   const markets = businesses.filter((b) => b.type === 'market')
 
   return (
-    <div className="home">
-      <Sidebar section={section} onChange={setSection} />
+    <div className="layout">
+      <Sidebar
+        links={links}
+        section={section}
+        onChange={setSection}
+        onLogoClick={() => setSection('intro')}
+      />
 
-      <main className="home-main">
+      <main className="layout-main">
         {section === 'intro' && (
           <Intro
             restaurantsCount={restaurants.length}
