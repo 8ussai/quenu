@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { translate } from '../../translations.js'
 import { formatDate, formatPrice, logoFor } from '../../config.js'
 import { billLines, businessPackage } from '../../prices.js'
@@ -9,6 +10,7 @@ function billNumber(business) {
 
 // lang: the language the bill is printed in ('ar' or 'en')
 function Bill({ business, lang }) {
+  const [today] = useState(() => new Date())
   const t = (key, values) => translate(lang, key, values)
   const packageName = t(`package.${businessPackage(business).id}`)
   const labels = {
@@ -26,7 +28,7 @@ function Bill({ business, lang }) {
         <div className="doc-meta">
           <h1>{t('doc.bill')}</h1>
           <span>{t('doc.number')}: <bdi>{billNumber(business)}</bdi></span>
-          <span>{t('doc.date')}: {formatDate(new Date(), lang)}</span>
+          <span>{t('doc.date')}: {formatDate(today, lang)}</span>
         </div>
       </header>
 

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { translate } from '../../translations.js'
 import { SITE_URL, formatDate, formatPrice, logoFor } from '../../config.js'
 import { SETUP_PRICE, businessPackage } from '../../prices.js'
@@ -40,6 +41,7 @@ function contractTerms(b, menuUrl, lang) {
 
 // lang: the language the contract is printed in ('ar' or 'en')
 function Contract({ business, lang }) {
+  const [today] = useState(() => new Date())
   const t = (key, values) => translate(lang, key, values)
   const menuUrl = `${SITE_URL.replace(/^https?:\/\//, '')}/${business.slug}`
   const terms = contractTerms(business, menuUrl, lang)
@@ -51,7 +53,7 @@ function Contract({ business, lang }) {
         <img src={logoFor(lang)} alt="quenu" className="doc-logo" />
         <div className="doc-meta">
           <h1>{t('doc.contract')}</h1>
-          <span>{t('doc.date')}: {formatDate(new Date(), lang)}</span>
+          <span>{t('doc.date')}: {formatDate(today, lang)}</span>
         </div>
       </header>
 

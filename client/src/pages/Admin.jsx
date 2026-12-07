@@ -18,7 +18,6 @@ function Admin() {
 
   useEffect(() => {
     if (!loggedIn) return
-    setLoading(true)
     Promise.all([adminFetch('/requests'), adminFetch('/businesses')])
       .then(([requestsData, businessesData]) => {
         setRequests(requestsData)
@@ -34,7 +33,14 @@ function Admin() {
   }
 
   if (!loggedIn) {
-    return <LoginForm onLogin={() => setLoggedIn(true)} />
+    return (
+      <LoginForm
+        onLogin={() => {
+          setLoading(true)
+          setLoggedIn(true)
+        }}
+      />
+    )
   }
 
   const newCount = requests.filter((r) => r.status === 'new').length
