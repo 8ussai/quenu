@@ -31,8 +31,9 @@ function roundedRect(ctx, x, y, width, height, radius) {
   ctx.roundRect(x, y, width, height, radius)
 }
 
-// Draws the QR card for a business onto the canvas
-export async function drawQrCard(canvas, business, menuUrl, scanText) {
+// Draws the QR card for a business onto the canvas.
+// name: the business name in the language the card is made in
+export async function drawQrCard(canvas, business, name, menuUrl, scanText) {
   canvas.width = WIDTH
   canvas.height = HEIGHT
   const ctx = canvas.getContext('2d')
@@ -55,10 +56,10 @@ export async function drawQrCard(canvas, business, menuUrl, scanText) {
 
   ctx.textAlign = 'center'
   // right-to-left for Arabic names, left-to-right for English ones
-  ctx.direction = /[\u0600-\u06FF]/.test(business.name) ? 'rtl' : 'ltr'
+  ctx.direction = /[\u0600-\u06FF]/.test(name) ? 'rtl' : 'ltr'
   ctx.fillStyle = INK
   ctx.font = `700 64px ${FONT}`
-  ctx.fillText(business.name, WIDTH / 2, 440, WIDTH - 120) // narrows long names to fit
+  ctx.fillText(name, WIDTH / 2, 440, WIDTH - 120) // narrows long names to fit
 
   ctx.fillStyle = SLATE
   ctx.font = `400 40px ${FONT}`

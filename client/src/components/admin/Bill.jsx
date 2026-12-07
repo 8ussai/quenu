@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { translate } from '../../translations.js'
-import { formatDate, formatPrice, logoFor } from '../../config.js'
+import { formatDate, formatPrice, localName, logoFor } from '../../config.js'
 import { billLines, businessPackage } from '../../prices.js'
 
 // A short number for the bill, made from the business id, like Q-2026-8B5B
@@ -35,7 +35,7 @@ function Bill({ business, lang }) {
       <section className="doc-parties">
         <div>
           <h3>{t('doc.to')}</h3>
-          <p><strong>{business.name}</strong></p>
+          <p><strong>{localName(business.name, lang)}</strong></p>
           <p>{business.owner.name}</p>
           <p><bdi>{business.owner.phone}</bdi></p>
           <p><bdi>{business.owner.email}</bdi></p>

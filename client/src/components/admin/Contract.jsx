@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { translate } from '../../translations.js'
-import { SITE_URL, formatDate, formatPrice, logoFor } from '../../config.js'
+import { SITE_URL, formatDate, formatPrice, localName, logoFor } from '../../config.js'
 import { SETUP_PRICE, businessPackage } from '../../prices.js'
 
 // ---------------------------------------------------------------
@@ -67,7 +67,7 @@ function Contract({ business, lang }) {
         <div>
           <h3>{t('doc.party2')}</h3>
           <p><strong>{business.owner.name}</strong></p>
-          <p>{t('doc.ownerOf', { type: t(`type.${business.type}`).toLowerCase(), name: business.name })}</p>
+          <p>{t('doc.ownerOf', { type: t(`type.${business.type}`).toLowerCase(), name: localName(business.name, lang) })}</p>
           <p><bdi>{business.owner.phone}</bdi> · <bdi>{business.owner.email}</bdi></p>
         </div>
       </section>

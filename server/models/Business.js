@@ -1,10 +1,42 @@
 const mongoose = require('mongoose')
 
-const businessSchema = new mongoose.Schema({
-    name: {
+const nameSchema = new mongoose.Schema({
+    ar: { 
         type: String,
+        trim: true
+    },
+    en: {
+        type: String,
+        trim: true
+    }
+}, { _id: false })
+
+const nameField = {
+    type: nameSchema,
+    required: true,
+    validate: {
+        validator: (name) => Boolean(name.ar || name.en),
+        message: "Arabic or English name is required"
+    }
+}
+
+const itemSchema = new mongoose.Schema({ 
+    name: nameField,
+    price: {
+        type: Number,
         required: true
     },
+    description: {
+        type: String,
+        trim: true
+    },
+    image: {
+        type: String
+    }
+})
+
+const businessSchema = new mongoose.Schema({
+    name: nameField,
     slug: {
         type: String,
         required: true,
@@ -41,27 +73,10 @@ const businessSchema = new mongoose.Schema({
         }
     },
     categories: [{
-        name: {
-            type: String,
-            required: true
-        },
-        items: [{
-            name: {
-                type: String,
-                required: true
-            },
-            price: {
-                type: Number,
-                required: true
-            },
-            description: {
-                type: String,
-            },
-            image: {
-                type: String,
-            }
-        }]
+        name: nameField,
+        items: [itemSchema]
     }],
+    items: [itemSchema],
     billing: {
         package: { 
             type: String,

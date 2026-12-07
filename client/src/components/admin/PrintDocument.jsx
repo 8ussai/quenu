@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLanguage } from '../../i18n.jsx'
+import { localName } from '../../config.js'
 import LanguageSwitch from '../LanguageSwitch.jsx'
 import Bill from './Bill.jsx'
 import Contract from './Contract.jsx'
@@ -28,7 +29,7 @@ function PrintDocument({ business, type, onClose }) {
       <div className="modal-backdrop" onClick={onClose}>
         <div className="modal card modal-wide" onClick={(e) => e.stopPropagation()}>
           <div className="form-title">
-            <h2>{t(`print.${type}`)} · <bdi>{business.name}</bdi></h2>
+            <h2>{t(`print.${type}`)} · <bdi>{localName(business.name, lang)}</bdi></h2>
             <button className="icon" onClick={onClose} title={t('close')}>✕</button>
           </div>
 

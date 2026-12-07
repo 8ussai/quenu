@@ -63,7 +63,7 @@ Optional sample data (one restaurant and one market):
 npm run seed
 ```
 
-The sample images are not in git. Put three images named `sample-logo.jpg`, `sample-logo-2.png` and `sample-item.webp` in `server/uploads/`, or the sample menus will show broken images.
+The sample images are not in git. Put three images named `sample-logo.png`, `sample-logo-2.png` and `sample-item.webp` in `server/uploads/`, or the sample menus will show broken images.
 
 Start the server:
 

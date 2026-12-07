@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { adminFetch } from '../../adminApi.js'
 import { useLanguage } from '../../i18n.jsx'
-import { formatDate } from '../../config.js'
+import { formatDate, localName } from '../../config.js'
 import { themeColor } from '../../menuTheme.js'
 import { businessPackage } from '../../prices.js'
 import BusinessForm from './BusinessForm.jsx'
@@ -35,7 +35,7 @@ function BusinessesTab({ businesses, setBusinesses, loading, error }) {
   }
 
   async function deleteBusiness(business) {
-    if (!window.confirm(t('businesses.confirmDelete', { name: business.name }))) return
+    if (!window.confirm(t('businesses.confirmDelete', { name: localName(business.name, lang) }))) return
     try {
       await adminFetch(`/businesses/${business._id}`, { method: 'DELETE' })
       setBusinesses(businesses.filter((b) => b._id !== business._id))
@@ -80,7 +80,7 @@ function BusinessesTab({ businesses, setBusinesses, loading, error }) {
               />
 
               <div className="business-row-info">
-                <h2>{business.name}</h2>
+                <h2>{localName(business.name, lang)}</h2>
                 <span className="muted">
                   {t(`type.${business.type}`)} · {business.owner.name} · {t(`package.${businessPackage(business).id}`)} ·{' '}
                   <a href={`/${business.slug}`} target="_blank" rel="noreferrer"><bdi>/{business.slug}</bdi></a>

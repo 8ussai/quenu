@@ -22,6 +22,13 @@ export function formatDateTime(date, lang = 'ar') {
   return new Date(date).toLocaleString(LOCALE[lang], { dateStyle: 'medium', timeStyle: 'short' })
 }
 
+// A name saved in two languages, like { ar: 'شاي', en: 'Tea' }.
+// Gives the name in the asked language, or the other one if it is missing.
+export function localName(name, lang = 'ar') {
+  const other = lang === 'ar' ? 'en' : 'ar'
+  return name?.[lang] || name?.[other] || ''
+}
+
 // The logo for each language (and light versions for dark backgrounds)
 export function logoFor(lang, light = false) {
   return `/logo/logo-${lang}${light ? '-light' : ''}.svg`

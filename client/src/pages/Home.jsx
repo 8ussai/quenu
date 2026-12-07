@@ -7,7 +7,7 @@ import Pricing from '../components/Pricing.jsx'
 import Faq from '../components/Faq.jsx'
 import JoinForm from '../components/JoinForm.jsx'
 import { useLanguage } from '../i18n.jsx'
-import { logoFor } from '../config.js'
+import { localName, logoFor } from '../config.js'
 import './Home.css'
 
 const YEAR = new Date().getFullYear() // for the copyright line
@@ -18,8 +18,8 @@ function scrollToId(id) {
 }
 
 // Businesses as sidebar sublist items
-function toLinks(businesses) {
-  return businesses.map((b) => ({ id: b._id, label: b.name, image: b.logo, to: `/${b.slug}` }))
+function toLinks(businesses, lang) {
+  return businesses.map((b) => ({ id: b._id, label: localName(b.name, lang), image: b.logo, to: `/${b.slug}` }))
 }
 
 function Home() {
@@ -39,8 +39,8 @@ function Home() {
 
   const links = [
     { id: 'join', label: t('nav.join') },
-    { id: 'restaurants', label: t('nav.restaurants'), children: toLinks(restaurants) },
-    { id: 'markets', label: t('nav.markets'), children: toLinks(markets) },
+    { id: 'restaurants', label: t('nav.restaurants'), children: toLinks(restaurants, lang) },
+    { id: 'markets', label: t('nav.markets'), children: toLinks(markets, lang) },
   ]
 
   return (
@@ -69,9 +69,9 @@ function Home() {
               <h2>{t('partners.title')}</h2>
               <div className="partners">
                 {businesses.map((b) => (
-                  <Link to={`/${b.slug}`} className="partner" key={b._id} title={b.name}>
-                    <img src={b.logo} alt={b.name} />
-                    <span>{b.name}</span>
+                  <Link to={`/${b.slug}`} className="partner" key={b._id} title={localName(b.name, lang)}>
+                    <img src={b.logo} alt={localName(b.name, lang)} />
+                    <span>{localName(b.name, lang)}</span>
                   </Link>
                 ))}
               </div>

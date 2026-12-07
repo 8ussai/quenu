@@ -211,3 +211,138 @@
 .menu-message-icon {
   width: 64px;
 }
+
+/* Wrong menu address (/wrong-name): the empty plate page */
+.lost {
+  background: var(--snow);
+  gap: 4px;
+}
+
+.lost h1 {
+  margin-top: 8px;
+}
+
+.lost-text {
+  max-width: 420px;
+  margin: 0 0 24px;
+}
+
+.lost-plate {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lost-plate:hover,
+.lost-plate:active {
+  background: none;
+}
+
+.lost-plate svg {
+  width: 220px;
+  display: block;
+  overflow: visible;
+}
+
+.lost-shadow { fill: rgba(18, 22, 20, 0.07); }
+.lost-plate-rim { fill: var(--white); stroke: var(--border); stroke-width: 2; }
+.lost-plate-middle { fill: var(--snow); stroke: var(--mist); stroke-width: 3; }
+.lost-crumb { fill: #E3C9A0; }
+.lost-fork, .lost-knife { fill: var(--slate); }
+.lost-line { fill: none; stroke: var(--slate); stroke-width: 4; stroke-linecap: round; }
+
+/* the plate wobbles and the fork and knife wait for food that never comes */
+.lost-dish,
+.lost-fork,
+.lost-knife {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.lost-dish { transform-origin: 50% 50%; animation: lost-wobble 3s ease-in-out infinite; }
+.lost-fork { animation: lost-tap 1.6s ease-in-out infinite; }
+.lost-knife { animation: lost-tap 1.6s ease-in-out 0.8s infinite; }
+
+/* tapping the plate spins it once */
+.lost-plate svg.spin .lost-dish { animation: lost-spin 0.7s cubic-bezier(0.3, 1.4, 0.5, 1); }
+
+@keyframes lost-wobble {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@keyframes lost-tap {
+  0%, 100% { transform: rotate(0) translateY(0); }
+  30% { transform: rotate(-8deg) translateY(-6px); }
+  60% { transform: rotate(6deg) translateY(0); }
+}
+
+@keyframes lost-spin {
+  from { transform: rotate(0); }
+  to { transform: rotate(360deg); }
+}
+
+/* no moving for people who turned animations off on their phone */
+@media (prefers-reduced-motion: reduce) {
+  .lost-dish,
+  .lost-fork,
+  .lost-knife,
+  .lost-plate svg.spin .lost-dish {
+    animation: none;
+  }
+}
+
+.lost-try {
+  font-size: 17px;
+  margin: 8px 0 12px;
+  color: var(--ink);
+}
+
+.lost-menus {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 150px));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.lost-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 12px;
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.lost-menu:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+.lost-menu img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  border-radius: 14px;
+}
+
+.lost-menu span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .lost-menus {
+    grid-template-columns: repeat(4, 150px);
+  }
+}

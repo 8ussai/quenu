@@ -1,20 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { drawQrCard } from './drawQrCard.js'
-import { SITE_URL } from '../../config.js'
+import { SITE_URL, localName } from '../../config.js'
 import { useLanguage } from '../../i18n.jsx'
 
 function QrCard({ business, onClose }) {
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const scanText = t('qr.scan')
+  const name = localName(business.name, lang)
   const canvasRef = useRef(null)
   const [status, setStatus] = useState('drawing') // drawing | ready | error
   const menuUrl = `${SITE_URL}/${business.slug}`
 
   useEffect(() => {
-    drawQrCard(canvasRef.current, business, menuUrl, scanText)
+    drawQrCard(canvasRef.current, business, name, menuUrl, scanText)
       .then(() => setStatus('ready'))
       .catch(() => setStatus('error'))
-  }, [business, menuUrl, scanText])
+  }, [business, name, menuUrl, scanText])
 
   // close with the Escape key
   useEffect(() => {
@@ -36,7 +37,7 @@ function QrCard({ business, onClose }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal card" onClick={(e) => e.stopPropagation()}>
         <div className="form-title">
-          <h2>{t('qr.title')} · <bdi>{business.name}</bdi></h2>
+          <h2>{t('qr.title')} · <bdi>{name}</bdi></h2>
           <button className="icon" onClick={onClose} title={t('close')}>✕</button>
         </div>
 

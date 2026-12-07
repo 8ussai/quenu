@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { adminFetch } from '../../adminApi.js'
 import { useLanguage } from '../../i18n.jsx'
-import { formatDate, formatPrice } from '../../config.js'
+import { formatDate, formatPrice, localName } from '../../config.js'
 import { DEFAULT_COLOR, menuThemeStyle, themeColor } from '../../menuTheme.js'
-import { SETUP_PRICE, billLines, packageForItems, packages } from '../../prices.js'
+import { SETUP_PRICE, billLines, countItems, packageForItems, packages } from '../../prices.js'
 import ImageUpload from './ImageUpload.jsx'
+import NameFields from './NameFields.jsx'
 import CategoriesEditor from './CategoriesEditor.jsx'
-import { newCategory } from './menuParts.js'
+import ItemsEditor from './ItemsEditor.jsx'
+import { newCategory, newItem } from './menuParts.js'
 
 // Quick picks from the brand palette; any other colour can be chosen too
 const presetColors = ['#00B37E', '#007A55', '#121614', '#5C6662', '#DDF5EA', '#F6F8F7']
@@ -26,13 +28,15 @@ function endDate(startDate, years) {
 
 function emptyBusiness() {
   return {
-    name: '',
+    name: { ar: '', en: '' },
     slug: '',
     type: 'restaurant',
     logo: '',
     theme: DEFAULT_COLOR,
     owner: { name: '', phone: '', email: '' },
-    categories: [newCategory()],
+    // a menu has categories (each with items) OR one plain list of items, never both
+    categories: [],
+    items: [newItem()],
     billing: { package: 'small' },
     contract: { startDate: toInputDate(new Date()), years: 1 },
   }
@@ -47,6 +51,8 @@ function yearsBetween(start, end) {
 function toForm(business) {
   return {
     ...business,
+    categories: business.categories || [],
+    items: business.items || [],
     theme: themeColor(business.theme),
     billing: { package: business.billing.package || 'small' },
     contract: {
@@ -61,8 +67,22 @@ function cleanSlug(text) {
   return text.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
 }
 
-function countItems(categories) {
-  return categories.reduce((sum, c) => sum + c.items.length, 0)
+// A name needs Arabic or English (or both)
+function hasName(name) {
+  return Boolean(name.ar?.trim() || name.en?.trim())
+}
+
+// The first missing name in the form as an error message, or '' if all names are there
+function missingNameError(form, t, lang) {
+  if (!hasName(form.name)) return t('form.errorName')
+  if (form.items.some((item) => !hasName(item.name))) return t('form.errorListItemName')
+  for (const [index, category] of form.categories.entries()) {
+    if (!hasName(category.name)) return t('form.errorCategoryName', { number: index + 1 })
+    if (category.items.some((item) => !hasName(item.name))) {
+      return t('form.errorItemName', { category: localName(category.name, lang) })
+    }
+  }
+  return ''
 }
 
 function BusinessForm({ business, onSaved, onCancel }) {
@@ -82,12 +102,47 @@ function BusinessForm({ business, onSaved, onCancel }) {
 
   const contractEnd = endDate(form.contract.startDate, form.contract.years)
 
+  // The package limit: the chosen package allows up to maxItems items (null = no limit)
+  const itemCount = countItems(form)
+  const fittingPackage = packageForItems(itemCount)
+  const chosenPackage = packages.find((p) => p.id === form.billing.package)
+  const maxItems = chosenPackage.maxItems
+  const canAddItems = maxItems === null || itemCount < maxItems
+  const tooManyItems = maxItems !== null && itemCount > maxItems
+  const packageName = t(`package.${chosenPackage.id}`)
+
+  // The menu is split into categories when it has at least one
+  const hasCategories = form.categories.length > 0
+
+  // One list -> categories: the items go into a first category, which then needs a name
+  function switchToCategories() {
+    const first = { ...newCategory(), items: form.items.length > 0 ? form.items : [newItem()] }
+    setForm({ ...form, categories: [first], items: [] })
+  }
+
+  // Categories -> one list: all items are kept in order, the category names are dropped
+  function switchToOneList() {
+    if (!window.confirm(t('menu.confirmOneList'))) return
+    setForm({ ...form, categories: [], items: form.categories.flatMap((c) => c.items) })
+  }
+
+  // shows an error at the top of the form
+  function showError(message) {
+    setError(message)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
 
-    if (!form.logo) return setError(t('form.errorLogo'))
-    if (form.categories.length === 0) return setError(t('form.errorCategory'))
+    const nameError = missingNameError(form, t, lang)
+    if (nameError) return showError(nameError)
+    if (!form.logo) return showError(t('form.errorLogo'))
+    if (itemCount === 0) return showError(t('form.errorNoItems'))
+    if (tooManyItems) {
+      return showError(t('form.errorTooMany', { count: itemCount, package: packageName, max: maxItems }))
+    }
 
     // remove fields the server doesn't need (_key is only used by React)
     const cleanBody = JSON.parse(JSON.stringify(form, (key, value) => (key === '_key' ? undefined : value)))
@@ -106,23 +161,22 @@ function BusinessForm({ business, onSaved, onCancel }) {
         : await adminFetch(`/businesses/${business._id}`, { method: 'PUT', body: cleanBody })
       onSaved(saved, isNew)
     } catch (err) {
-      if (err.status === 409) setError(t('form.errorSlugTaken'))
-      else if (err.message === 'This slug is reserved') setError(t('form.errorSlugReserved'))
-      else setError(t('form.errorSave', { message: err.message }))
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      if (err.status === 409) showError(t('form.errorSlugTaken'))
+      else if (err.message === 'This slug is reserved') showError(t('form.errorSlugReserved'))
+      else if (err.message === 'Too many items for this package') {
+        showError(t('form.errorTooMany', { count: itemCount, package: packageName, max: maxItems }))
+      } else showError(t('form.errorSave', { message: err.message }))
     } finally {
       setSaving(false)
     }
   }
 
-  const itemCount = countItems(form.categories)
-  const fittingPackage = packageForItems(itemCount)
   const billTotal = billLines(form).reduce((sum, line) => sum + line.quantity * line.price, 0)
 
   return (
     <form className="business-form" onSubmit={handleSubmit}>
       <div className="form-title">
-        <h1>{isNew ? t('form.newTitle') : t('form.editTitle', { name: business.name })}</h1>
+        <h1>{isNew ? t('form.newTitle') : t('form.editTitle', { name: localName(business.name, lang) })}</h1>
         <button type="button" className="link" onClick={onCancel}>{t('form.back')}</button>
       </div>
 
@@ -133,10 +187,10 @@ function BusinessForm({ business, onSaved, onCancel }) {
         <h2>{t('form.business')}</h2>
 
         <div className="form-grid">
-          <label>
-            {t('form.name')}
-            <input value={form.name} onChange={(e) => set('name', e.target.value)} required />
-          </label>
+          <div>
+            <span className="field-label">{t('form.name')}</span>
+            <NameFields label={t('form.name')} value={form.name} onChange={(name) => set('name', name)} />
+          </div>
 
           <label>
             {t('form.type')}
@@ -188,12 +242,12 @@ function BusinessForm({ business, onSaved, onCancel }) {
             {/* how the menu's top looks on phones in light and dark mode */}
             <div className="theme-previews" style={menuThemeStyle(form.theme)}>
               <div className="theme-preview light">
-                <div className="theme-preview-header">{form.name || t('form.name')}</div>
+                <div className="theme-preview-header">{localName(form.name, lang) || t('form.name')}</div>
                 <div className="theme-preview-item"><span /><b>{formatPrice(3.5, lang)}</b></div>
                 <small>{t('theme.light')}</small>
               </div>
               <div className="theme-preview dark">
-                <div className="theme-preview-header">{form.name || t('form.name')}</div>
+                <div className="theme-preview-header">{localName(form.name, lang) || t('form.name')}</div>
                 <div className="theme-preview-item"><span /><b>{formatPrice(3.5, lang)}</b></div>
                 <small>{t('theme.dark')}</small>
               </div>
@@ -223,29 +277,69 @@ function BusinessForm({ business, onSaved, onCancel }) {
 
       {/* Menu */}
       <section className="card form-section">
-        <h2>{t('form.menu')} <span className="muted">{t('form.itemCount', { count: itemCount })}</span></h2>
-        <CategoriesEditor categories={form.categories} onChange={(categories) => set('categories', categories)} />
+        <h2>
+          {t('form.menu')}{' '}
+          <span className={tooManyItems ? 'danger-text' : 'muted'}>
+            {maxItems === null
+              ? t('form.itemCount', { count: itemCount })
+              : t('form.itemCountOf', { count: itemCount, max: maxItems })}
+          </span>
+        </h2>
+        <div className="segmented menu-kind" role="group" aria-label={t('form.menu')}>
+          <button type="button" className={hasCategories ? '' : 'active'} onClick={() => hasCategories && switchToOneList()}>
+            {t('menu.oneList')}
+          </button>
+          <button type="button" className={hasCategories ? 'active' : ''} onClick={() => !hasCategories && switchToCategories()}>
+            {t('menu.withCategories')}
+          </button>
+        </div>
+
+        {hasCategories ? (
+          <CategoriesEditor
+            categories={form.categories}
+            onChange={(categories) => set('categories', categories)}
+            canAddItems={canAddItems}
+          />
+        ) : (
+          <div className="category-box">
+            <ItemsEditor items={form.items} onChange={(items) => set('items', items)} canAddItems={canAddItems} />
+          </div>
+        )}
+        {!canAddItems && (
+          <p className={tooManyItems ? 'error limit-note' : 'muted limit-note'}>
+            {tooManyItems
+              ? t('form.errorTooMany', { count: itemCount, package: packageName, max: maxItems })
+              : t('package.limitReached', { package: packageName, max: maxItems })}
+          </p>
+        )}
       </section>
 
       {/* Package: the prices are fixed in client/.env */}
       <section className="card form-section">
         <h2>{t('form.package')}</h2>
         <div className="packages">
-          {packages.map((pack) => (
-            <label key={pack.id} className={form.billing.package === pack.id ? 'package active' : 'package'}>
-              <input
-                type="radio"
-                name="package"
-                checked={form.billing.package === pack.id}
-                onChange={() => setNested('billing', 'package', pack.id)}
-              />
-              <strong>{t(`package.${pack.id}`)}</strong>
-              <span className="muted">{t(`package.${pack.id}Items`)}</span>
-              <span className="package-price">{t('package.annual', { price: formatPrice(pack.annual, lang) })}</span>
-              <span className="muted">{t('package.installation', { price: formatPrice(pack.installation, lang) })}</span>
-              {pack.id === fittingPackage.id && <span className="package-fits">{t('package.fits', { count: itemCount })}</span>}
-            </label>
-          ))}
+          {packages.map((pack) => {
+            // a package smaller than the menu can't be chosen
+            const tooSmall = pack.maxItems !== null && itemCount > pack.maxItems
+            const classes = ['package', form.billing.package === pack.id && 'active', tooSmall && 'too-small']
+            return (
+              <label key={pack.id} className={classes.filter(Boolean).join(' ')}>
+                <input
+                  type="radio"
+                  name="package"
+                  checked={form.billing.package === pack.id}
+                  disabled={tooSmall}
+                  onChange={() => setNested('billing', 'package', pack.id)}
+                />
+                <strong>{t(`package.${pack.id}`)}</strong>
+                <span className="muted">{t(`package.${pack.id}Items`)}</span>
+                <span className="package-price">{t('package.annual', { price: formatPrice(pack.annual, lang) })}</span>
+                <span className="muted">{t('package.installation', { price: formatPrice(pack.installation, lang) })}</span>
+                {pack.id === fittingPackage.id && <span className="package-fits">{t('package.fits', { count: itemCount })}</span>}
+                {tooSmall && <span className="package-too-small">{t('package.tooSmall', { count: itemCount })}</span>}
+              </label>
+            )
+          })}
         </div>
         <p className="muted">
           {t('form.setupPrice', { price: formatPrice(SETUP_PRICE, lang) })} · {t('form.billTotal', { total: formatPrice(billTotal, lang) })}

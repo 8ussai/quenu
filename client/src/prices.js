@@ -15,10 +15,15 @@ export function packageForItems(itemCount) {
   return packages.find((p) => p.maxItems === null || itemCount <= p.maxItems)
 }
 
+// All items of a menu: the ones in categories plus the ones without a category
+export function countItems(business) {
+  const inCategories = (business.categories || []).reduce((sum, c) => sum + c.items.length, 0)
+  return inCategories + (business.items || []).length
+}
+
 // The business's package, or the one that fits its items if it has none yet
 export function businessPackage(business) {
-  const itemCount = business.categories.reduce((sum, c) => sum + c.items.length, 0)
-  return packages.find((p) => p.id === business.billing?.package) || packageForItems(itemCount)
+  return packages.find((p) => p.id === business.billing?.package) || packageForItems(countItems(business))
 }
 
 // Bill lines for a business: setup, installation, and the annual price for each contract year

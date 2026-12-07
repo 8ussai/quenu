@@ -6,12 +6,19 @@ const upload = require("../middleware/upload")
 const Business = require("../models/Business")
 const Request = require("../models/Request")
 
+const MAX_ITEMS = { small: 100, medium: 500, large: Infinity }
+
 function getImages(business) {
     const images = []
     if (business.logo) images.push(business.logo)
     for (const category of business.categories) {
         for (const item of category.items) {
             if (item.image) images.push(item.image)
+        }
+    }
+    for (const item of business.items || []) {
+        if (item.image) {
+            images.push(item.image)
         }
     }
     return images
@@ -109,6 +116,18 @@ router.get("/businesses", adminAuth, async (req, res) => {
 
 router.post("/businesses", adminAuth, async (req, res) => {
     try {
+        const categories = req.body.categories || []
+        const items = req.body.items || []
+
+        if (categories.length > 0 && items.length > 0) {
+            return res.status(400).json({ message: "Items must be inside a category when the menu has categories" })
+        }
+
+        const itemCount = categories.reduce((count, category) => count + category.items.length, 0) + items.length
+        if (itemCount > MAX_ITEMS[req.body.billing.package]) {
+            return res.status(400).json({ message: "Too many items for this package"})
+        }
+
         const { slug } = req.body
 
         if (["home", "admin"].includes(slug)) {
@@ -130,6 +149,21 @@ router.post("/businesses", adminAuth, async (req, res) => {
 
 router.put("/businesses/:id", adminAuth, async (req, res) => {
     try {
+        const categories = req.body.categories || []
+        const items = req.body.items || []
+        
+        req.body.categories = categories
+        req.body.items = items
+
+        if (categories.length > 0 && items.length > 0) {
+            return res.status(400).json({ message: "Items must be inside a category when the menu has categories" })
+        }
+
+        const itemCount = categories.reduce((count, category) => count + category.items.length, 0) + items.length
+        if (itemCount > MAX_ITEMS[req.body.billing.package]) {
+            return res.status(400).json({ message: "Too many items for this package"})
+        }
+        
         const { slug } = req.body
 
         if (["home", "admin"].includes(slug)) {

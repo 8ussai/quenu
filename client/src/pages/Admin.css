@@ -519,6 +519,27 @@ button.icon:hover {
   padding: 2px 10px;
 }
 
+/* a package smaller than the menu can't be chosen */
+.business-form .package.too-small {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.package-too-small {
+  align-self: flex-start;
+  margin-top: 8px;
+  background: var(--fill);
+  color: var(--danger);
+  font-size: 12px;
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+/* under the menu editor when the package is full */
+.limit-note {
+  margin: 12px 0 0;
+}
+
 .contract-end {
   display: flex;
   flex-direction: column;
@@ -582,6 +603,11 @@ button.icon:hover {
 }
 
 /* Categories editor */
+/* choose between one list of items and categories */
+.menu-kind {
+  margin-bottom: 16px;
+}
+
 .categories-editor {
   display: flex;
   flex-direction: column;
@@ -610,7 +636,21 @@ button.icon:hover {
 .category-name {
   flex: 1;
   min-width: 0;
+}
+
+.category-name input {
   font-weight: 600;
+}
+
+/* Arabic and English name side by side */
+.name-fields {
+  display: flex;
+  gap: 8px;
+}
+
+.name-fields input {
+  flex: 1;
+  min-width: 0;
 }
 
 .item-row {
@@ -645,7 +685,7 @@ button.icon:hover {
   gap: 8px;
 }
 
-.item-line input:first-child {
+.item-line .name-fields {
   flex: 1;
   min-width: 0;
 }
@@ -699,6 +739,10 @@ button.icon:hover {
 
   .category-name {
     flex-basis: 100%;
+  }
+
+  .name-fields {
+    flex-direction: column;
   }
 
   .slug-input span {

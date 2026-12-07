@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { formatPrice } from '../config.js'
+import { formatPrice, localName } from '../config.js'
 import { menuThemeStyle } from '../menuTheme.js'
 import { useLanguage } from '../i18n.jsx'
 import LanguageSwitch from '../components/LanguageSwitch.jsx'
+import MenuNotFound from '../components/MenuNotFound.jsx'
 import './BusinessMenu.css'
 
 const messageKeys = {
-  notFound: ['menu.notFoundTitle', 'menu.notFoundText'],
   expired: ['menu.expiredTitle', 'menu.expiredText'],
   error: ['menu.errorTitle', 'menu.errorText'],
 }
@@ -15,6 +15,25 @@ const messageKeys = {
 // Scrolls to a category without changing the address
 function scrollToCategory(index) {
   document.getElementById(`category-${index}`).scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+// The items of a category, or of a menu without categories
+function MenuItems({ items, lang }) {
+  return (
+    <div className="menu-items">
+      {items.map((item) => (
+        <div className="menu-item" key={item._id}>
+          {item.image && <img src={item.image} alt={localName(item.name, lang)} className="menu-item-image" />}
+
+          <div className="menu-item-info">
+            <h3>{localName(item.name, lang)}</h3>
+            {item.description && <p>{item.description}</p>}
+            <span className="menu-item-price">{formatPrice(item.price, lang)}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 function BusinessMenu() {
@@ -33,13 +52,21 @@ function BusinessMenu() {
         const data = await res.json()
         setBusiness(data)
         setStatus('ready')
-        document.title = `${data.name} · quenu`
       })
       .catch(() => setStatus('error'))
   }, [slug])
 
+  // the tab title follows the chosen language
+  useEffect(() => {
+    if (business) document.title = `${localName(business.name, lang)} · quenu`
+  }, [business, lang])
+
   if (status === 'loading') {
     return <div className="menu-message"><p>{t('loading')}</p></div>
+  }
+
+  if (status === 'notFound') {
+    return <MenuNotFound slug={slug} />
   }
 
   if (status !== 'ready') {
@@ -55,44 +82,40 @@ function BusinessMenu() {
     )
   }
 
+  const categories = business.categories || []
+  const items = business.items || [] // a menu without categories has its items here
+
   return (
     <div className="menu" style={menuThemeStyle(business.theme)}>
       <header className="menu-header">
         <div className="menu-corner"><LanguageSwitch /></div>
-        <img src={business.logo} alt={business.name} className="menu-logo" />
-        <h1>{business.name}</h1>
+        <img src={business.logo} alt={localName(business.name, lang)} className="menu-logo" />
+        <h1>{localName(business.name, lang)}</h1>
       </header>
 
-      {business.categories.length > 1 && (
+      {categories.length > 1 && (
         <nav className="menu-tabs">
-          {business.categories.map((category, index) => (
+          {categories.map((category, index) => (
             <button key={category._id} onClick={() => scrollToCategory(index)}>
-              {category.name}
+              {localName(category.name, lang)}
             </button>
           ))}
         </nav>
       )}
 
       <main className="menu-body">
-        {business.categories.length === 0 && <p className="menu-empty">{t('menu.empty')}</p>}
+        {categories.length === 0 && items.length === 0 && <p className="menu-empty">{t('menu.empty')}</p>}
 
-        {business.categories.map((category, index) => (
+        {items.length > 0 && (
+          <section className="menu-category">
+            <MenuItems items={items} lang={lang} />
+          </section>
+        )}
+
+        {categories.map((category, index) => (
           <section className="menu-category" id={`category-${index}`} key={category._id}>
-            <h2>{category.name}</h2>
-
-            <div className="menu-items">
-              {category.items.map((item) => (
-                <div className="menu-item" key={item._id}>
-                  {item.image && <img src={item.image} alt={item.name} className="menu-item-image" />}
-
-                  <div className="menu-item-info">
-                    <h3>{item.name}</h3>
-                    {item.description && <p>{item.description}</p>}
-                    <span className="menu-item-price">{formatPrice(item.price, lang)}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <h2>{localName(category.name, lang)}</h2>
+            <MenuItems items={category.items} lang={lang} />
           </section>
         ))}
       </main>

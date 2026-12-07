@@ -6,9 +6,9 @@ function newKey() {
 }
 
 export function newItem() {
-  return { _key: newKey(), name: '', price: '', description: '', image: '' }
+  return { _key: newKey(), name: { ar: '', en: '' }, price: '', description: '', image: '' }
 }
 
 export function newCategory() {
-  return { _key: newKey(), name: '', items: [newItem()] }
+  return { _key: newKey(), name: { ar: '', en: '' }, items: [newItem()] }
 }

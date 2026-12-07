@@ -9,25 +9,26 @@ const today = new Date();
 
 const businesses = [
   {
-    name: "Al Sham Restaurant",
+    name: { ar: "مطعم الشام", en: "Al Sham Restaurant" },
     slug: "al-sham-restaurant",
     type: "restaurant",
-    logo: "/uploads/sample-logo.jpg",
+    logo: "/uploads/sample-logo.png",
     theme: "#00B37E",
     categories: [
       {
-        name: "Grills",
+        name: { ar: "مشاوي", en: "Grills" },
         items: [
-          { name: "Shish Tawook", price: 5, image: "/uploads/sample-item.webp" },
-          { name: "Kebab", price: 6, image: "/uploads/sample-item.webp" },
+          { name: { ar: "شيش طاووق", en: "Shish Tawook" }, price: 5, image: "/uploads/sample-item.webp" },
+          { name: { ar: "كباب", en: "Kebab" }, price: 6, image: "/uploads/sample-item.webp" },
         ],
       },
       {
-        name: "Drinks",
+        name: { ar: "مشروبات", en: "Drinks" },
         items: [
-          { name: "Lemon Mint", price: 2 },
-          { name: "Tea", price: 1 },
-          { name: "Coffee", price: 1.5 },
+          { name: { ar: "ليمون ونعنع", en: "Lemon Mint" }, price: 2 },
+          { name: { ar: "شاي", en: "Tea" }, price: 1 },
+          // English name only, to test that the Arabic menu falls back to it
+          { name: { en: "Coffee" }, price: 1.5 },
         ],
       },
     ],
@@ -37,27 +38,20 @@ const businesses = [
     expiresAt: oneYearFromNow,
   },
   {
-    name: "Fresh Market",
+    name: { ar: "السوق الطازج", en: "Fresh Market" },
     slug: "fresh-market",
     type: "market",
     logo: "/uploads/sample-logo-2.png",
     theme: "#E85D04",
-    categories: [
-      {
-        name: "Vegetables",
-        items: [
-          { name: "Tomato (1kg)", price: 0.8 },
-          { name: "Cucumber (1kg)", price: 0.7 },
-        ],
-      },
-      {
-        name: "Dairy",
-        items: [
-          { name: "Milk", price: 1.2 },
-          { name: "Labneh", price: 2 },
-          { name: "Cheese", price: 3 },
-        ],
-      },
+    // a menu without categories: one plain list of items
+    categories: [],
+    items: [
+      { name: { ar: "بندورة (١ كغ)", en: "Tomato (1kg)" }, price: 0.8 },
+      { name: { ar: "خيار (١ كغ)", en: "Cucumber (1kg)" }, price: 0.7 },
+      { name: { ar: "حليب", en: "Milk" }, price: 1.2 },
+      { name: { ar: "لبنة", en: "Labneh" }, price: 2 },
+      // Arabic name only, to test that the English menu falls back to it
+      { name: { ar: "جبنة" }, price: 3 },
     ],
     owner: { name: "Sara", phone: "0780000000", email: "sara@example.com" },
     billing: { package: "small" },
