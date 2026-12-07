@@ -1,0 +1,196 @@
+/* Theme colours. Each menu uses one of these classes. */
+.theme-light {
+  --menu-bg: var(--snow);
+  --menu-surface: var(--white);
+  --menu-header: var(--white);
+  --menu-header-text: var(--ink);
+  --menu-text: var(--ink);
+  --menu-muted: var(--slate);
+  --menu-accent: var(--mint-dark);
+  --menu-border: var(--border);
+}
+
+.theme-mint {
+  --menu-bg: var(--mist);
+  --menu-surface: var(--white);
+  --menu-header: var(--mint);
+  --menu-header-text: var(--ink);
+  --menu-text: var(--ink);
+  --menu-muted: var(--slate);
+  --menu-accent: var(--mint-dark);
+  --menu-border: #C5E9D8;
+}
+
+.theme-dark {
+  --menu-bg: var(--ink);
+  --menu-surface: #1E2421;
+  --menu-header: #1E2421;
+  --menu-header-text: var(--white);
+  --menu-text: var(--white);
+  --menu-muted: #A8B2AE;
+  --menu-accent: var(--mint);
+  --menu-border: #2C3430;
+}
+
+/* Page */
+.menu {
+  min-height: 100vh;
+  background: var(--menu-bg);
+  color: var(--menu-text);
+}
+
+.menu-header {
+  background: var(--menu-header);
+  color: var(--menu-header-text);
+  border-bottom: 1px solid var(--menu-border);
+  padding: 32px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.menu-header h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.menu-logo {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  border-radius: 20px;
+  background: var(--white);
+}
+
+/* Category tabs */
+.menu-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  /* lines the tabs up with the centred menu (720px wide) on big screens */
+  padding: 12px max(16px, calc((100% - 720px) / 2 + 16px));
+  background: var(--menu-bg);
+  border-bottom: 1px solid var(--menu-border);
+}
+
+.menu-tabs a {
+  white-space: nowrap;
+  text-decoration: none;
+  font-weight: 500;
+  color: var(--menu-text);
+  background: var(--menu-surface);
+  border: 1px solid var(--menu-border);
+  border-radius: 999px;
+  padding: 6px 16px;
+}
+
+.menu-tabs a:hover {
+  border-color: var(--menu-accent);
+  color: var(--menu-accent);
+}
+
+/* Categories and items */
+.menu-body {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 16px 24px;
+}
+
+.menu-category {
+  scroll-margin-top: 64px;
+}
+
+.menu-category h2 {
+  font-size: 22px;
+  margin: 24px 0 12px;
+}
+
+.menu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.menu-item {
+  display: flex;
+  gap: 16px;
+  background: var(--menu-surface);
+  border: 1px solid var(--menu-border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+
+.menu-item-image {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.menu-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0;
+}
+
+.menu-item-info h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.menu-item-info p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--menu-muted);
+}
+
+.menu-item-price {
+  margin-top: auto;
+  font-weight: 600;
+  color: var(--menu-accent);
+}
+
+.menu-empty {
+  text-align: center;
+  color: var(--menu-muted);
+  padding: 40px 0;
+}
+
+.menu-footer {
+  display: flex;
+  justify-content: center;
+  padding: 24px 16px 40px;
+}
+
+.menu-footer img {
+  height: 22px;
+  opacity: 0.7;
+}
+
+/* Not found / expired / error */
+.menu-message {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.menu-message h1 {
+  font-size: 24px;
+  margin: 16px 0 4px;
+}
+
+.menu-message-icon {
+  width: 56px;
+}
