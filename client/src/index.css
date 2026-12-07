@@ -56,3 +56,25 @@ input, textarea, select {
 .logo {
   height: 48px;
 }
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mint-dark);
+}
+
+.error {
+  color: #C0392B;
+}

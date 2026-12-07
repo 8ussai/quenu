@@ -1,8 +1,46 @@
+import { useEffect, useState } from 'react'
+import Sidebar from '../components/Sidebar.jsx'
+import Intro from '../components/Intro.jsx'
+import JoinForm from '../components/JoinForm.jsx'
+import BusinessList from '../components/BusinessList.jsx'
+import './Home.css'
+
 function Home() {
+  const [section, setSection] = useState('intro')
+  const [businesses, setBusinesses] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetch('/api/businesses')
+      .then((res) => res.json())
+      .then((data) => setBusinesses(data))
+      .catch(() => setBusinesses([]))
+      .finally(() => setLoading(false))
+  }, [])
+
+  const restaurants = businesses.filter((b) => b.type === 'restaurant')
+  const markets = businesses.filter((b) => b.type === 'market')
+
   return (
-    <div className="page">
-      <img src="/logo/logo-ar.svg" alt="كوينو" className="logo" />
-      <h1>الرئيسية</h1>
+    <div className="home">
+      <Sidebar section={section} onChange={setSection} />
+
+      <main className="home-main">
+        {section === 'intro' && (
+          <Intro
+            restaurantsCount={restaurants.length}
+            marketsCount={markets.length}
+            onJoin={() => setSection('join')}
+          />
+        )}
+        {section === 'join' && <JoinForm />}
+        {section === 'restaurants' && (
+          <BusinessList title="المطاعم" businesses={restaurants} loading={loading} />
+        )}
+        {section === 'markets' && (
+          <BusinessList title="الأسواق" businesses={markets} loading={loading} />
+        )}
+      </main>
     </div>
   )
 }
