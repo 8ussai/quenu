@@ -3,8 +3,10 @@ import { useLanguage } from '../../i18n.jsx'
 // Two boxes for one name: Arabic (right to left) and English (left to right).
 // value: { ar, en }, onChange(newValue), label: what the name is, e.g. "Item name".
 // Only one of the two is needed; the form checks that before saving.
-function NameFields({ value, onChange, label, className = '' }) {
+function NameFields({ value: savedValue, onChange, label, className = '' }) {
   const { t } = useLanguage()
+  // menus saved before names had two languages come without a name: start with empty boxes
+  const value = savedValue || {}
 
   return (
     <div className={`name-fields ${className}`}>

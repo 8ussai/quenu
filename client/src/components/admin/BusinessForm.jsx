@@ -69,7 +69,7 @@ function cleanSlug(text) {
 
 // A name needs Arabic or English (or both)
 function hasName(name) {
-  return Boolean(name.ar?.trim() || name.en?.trim())
+  return Boolean(name?.ar?.trim() || name?.en?.trim())
 }
 
 // The first missing name in the form as an error message, or '' if all names are there
