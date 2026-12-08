@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { formatPrice, localName, logoFor } from '../config.js'
+import QRCode from 'qrcode'
+import { SITE_URL, formatPrice, localName, logoFor } from '../config.js'
 import { menuThemeStyle } from '../menuTheme.js'
 import { useLanguage } from '../i18n.jsx'
 import { useTheme } from '../theme.jsx'
@@ -34,6 +35,27 @@ function MenuItems({ items, lang }) {
           </div>
         </div>
       ))}
+    </div>
+  )
+}
+
+// A QR code for this menu, so a guest can share it with someone at the table.
+// Always black on white so phone cameras can read it in dark mode too.
+function MenuQr({ slug, text }) {
+  const [image, setImage] = useState(null)
+
+  useEffect(() => {
+    QRCode.toDataURL(`${SITE_URL}/${slug}`, { margin: 1, width: 320 })
+      .then(setImage)
+      .catch(() => setImage(null))
+  }, [slug])
+
+  if (!image) return null
+
+  return (
+    <div className="menu-qr">
+      <img src={image} alt="QR" />
+      <p>{text}</p>
     </div>
   )
 }
@@ -122,6 +144,8 @@ function BusinessMenu() {
           </section>
         ))}
       </main>
+
+      <MenuQr slug={business.slug} text={t('menu.qrText')} />
 
       <footer className="menu-footer">
         <Link to="/home">
