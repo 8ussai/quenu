@@ -1,31 +1,84 @@
 /* Brand colours (from the brand sheet) and the shared look of the site.
    Style: clean and light like Apple's sites: soft shadows instead of borders,
-   pill buttons, filled inputs, frosted bars, lots of space. */
-:root {
+   pill buttons, filled inputs, frosted bars, lots of space.
+   Light and dark mode: theme.jsx sets <html data-theme="light|dark">. */
+
+/* Light mode. The printed bill and contract (.doc) always use these colours. */
+:root,
+.doc {
+  /* brand colours: these never change */
   --mint: #00B37E;
   --ink: #121614;
-  --mint-dark: #007A55;
-  --mist: #DDF5EA;
-  --slate: #5C6662;
   --snow: #F6F8F7;
   --white: #FFFFFF;
 
-  /* derived from the brand colours */
+  /* these change in dark mode */
+  --page: var(--snow);      /* page background */
+  --card: var(--white);     /* cards, boxes */
+  --text: var(--ink);
+  --slate: #5C6662;         /* softer text */
+  --mint-dark: #007A55;     /* mint text and links */
+  --mist: #DDF5EA;          /* soft mint background */
   --fill: #ECEFEE;          /* input and secondary button background */
   --fill-hover: #E2E6E4;
+  --raised: var(--white);   /* the chosen button in a segmented control */
+  --hover: rgba(18, 22, 20, 0.05);
+  --segment-hover: rgba(255, 255, 255, 0.6);
+  --frost: rgba(255, 255, 255, 0.72);
   --hairline: rgba(18, 22, 20, 0.08);
   --border: #E4E8E6;
+  --placeholder: #8A938F;
   --danger: #C0392B;
-  --radius: 20px;
-  --radius-small: 12px;
+  --danger-bg: #FBE4E1;
+  --danger-bg-hover: #F7D3CE;
+  --warn: #8A5A00;
+  --warn-bg: #FFF3D6;
+  --footer-bg: var(--ink);
   --shadow: 0 1px 2px rgba(18, 22, 20, 0.04), 0 8px 24px rgba(18, 22, 20, 0.06);
   --shadow-hover: 0 2px 4px rgba(18, 22, 20, 0.05), 0 14px 32px rgba(18, 22, 20, 0.1);
-  --focus: 0 0 0 4px rgba(0, 179, 126, 0.22);
 
+  --radius: 20px;
+  --radius-small: 12px;
+  --focus: 0 0 0 4px rgba(0, 179, 126, 0.22);
+}
+
+[data-theme='dark'] {
+  --page: #0E1110;
+  --card: #181D1B;
+  --text: #EEF2F0;
+  --slate: #9AA5A0;
+  --mint-dark: #3DD6A3;
+  --mist: #12362A;
+  --fill: #242B28;
+  --fill-hover: #2D3531;
+  --raised: #3A4340;
+  --hover: rgba(255, 255, 255, 0.06);
+  --segment-hover: rgba(255, 255, 255, 0.08);
+  --frost: rgba(20, 25, 23, 0.72);
+  --hairline: rgba(255, 255, 255, 0.08);
+  --border: #2D3531;
+  --placeholder: #6E7873;
+  --danger: #FF7B6B;
+  --danger-bg: #3A1D1A;
+  --danger-bg-hover: #4A2420;
+  --warn: #F2C766;
+  --warn-bg: #3A2E12;
+  --footer-bg: #050706;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 14px 32px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+:root {
   font-family: 'Readex Pro', sans-serif;
-  color: var(--ink);
-  background: var(--snow);
+  color: var(--text);
+  background: var(--page);
   -webkit-font-smoothing: antialiased;
+}
+
+/* the paper colours for the bill and contract, even in dark mode */
+.doc {
+  color-scheme: light;
 }
 
 * {
@@ -84,7 +137,7 @@ button:disabled {
 
 button.secondary {
   background: var(--fill);
-  color: var(--ink);
+  color: var(--text);
 }
 
 button.secondary:hover {
@@ -100,7 +153,7 @@ button.secondary:hover {
 /* Inputs: filled, no border, mint ring when focused */
 input, textarea, select {
   font: inherit;
-  color: var(--ink);
+  color: var(--text);
   border: 1px solid transparent;
   border-radius: var(--radius-small);
   padding: 11px 14px;
@@ -110,17 +163,17 @@ input, textarea, select {
 
 input:focus, textarea:focus, select:focus {
   outline: none;
-  background: var(--white);
+  background: var(--card);
   border-color: var(--mint);
   box-shadow: var(--focus);
 }
 
 input::placeholder, textarea::placeholder {
-  color: #8A938F;
+  color: var(--placeholder);
 }
 
 .card {
-  background: var(--white);
+  background: var(--card);
   border-radius: var(--radius);
   padding: 24px;
   box-shadow: var(--shadow);
@@ -153,7 +206,7 @@ input::placeholder, textarea::placeholder {
 }
 
 .segmented button:hover {
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--segment-hover);
 }
 
 /* language switch: both buttons the same size, letters centred */
@@ -178,14 +231,44 @@ input::placeholder, textarea::placeholder {
 }
 
 .segmented button.active {
-  background: var(--white);
-  color: var(--ink);
+  background: var(--raised);
+  color: var(--text);
   box-shadow: 0 1px 3px rgba(18, 22, 20, 0.12);
 }
 
 /* frosted glass, used by bars that stay on top of the page */
 .frosted {
-  background: rgba(255, 255, 255, 0.72);
+  background: var(--frost);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* light/dark switch: a round button the same height as the language switch */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: var(--fill);
+  color: var(--slate);
+}
+
+.theme-switch:hover {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+.theme-switch svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* the switches that sit in a page corner */
+.corner-switches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }

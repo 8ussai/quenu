@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { formatPrice, localName } from '../config.js'
+import { formatPrice, localName, logoFor } from '../config.js'
 import { menuThemeStyle } from '../menuTheme.js'
 import { useLanguage } from '../i18n.jsx'
+import { useTheme } from '../theme.jsx'
 import LanguageSwitch from '../components/LanguageSwitch.jsx'
+import ThemeSwitch from '../components/ThemeSwitch.jsx'
 import MenuNotFound from '../components/MenuNotFound.jsx'
 import './BusinessMenu.css'
 
@@ -39,6 +41,7 @@ function MenuItems({ items, lang }) {
 function BusinessMenu() {
   const { slug } = useParams()
   const { t, lang } = useLanguage()
+  const { theme } = useTheme()
   const [business, setBusiness] = useState(null)
   const [status, setStatus] = useState('loading') // loading | ready | notFound | expired | error
 
@@ -73,7 +76,7 @@ function BusinessMenu() {
     const [title, text] = messageKeys[status]
     return (
       <div className="menu-message">
-        <div className="menu-corner"><LanguageSwitch /></div>
+        <div className="menu-corner corner-switches"><LanguageSwitch /><ThemeSwitch /></div>
         <img src="/logo/symbol.svg" alt="" className="menu-message-icon" />
         <h1>{t(title)}</h1>
         <p>{t(text)}</p>
@@ -88,7 +91,7 @@ function BusinessMenu() {
   return (
     <div className="menu" style={menuThemeStyle(business.theme)}>
       <header className="menu-header">
-        <div className="menu-corner"><LanguageSwitch /></div>
+        <div className="menu-corner corner-switches"><LanguageSwitch /><ThemeSwitch /></div>
         <img src={business.logo} alt={localName(business.name, lang)} className="menu-logo" />
         <h1>{localName(business.name, lang)}</h1>
       </header>
@@ -122,11 +125,8 @@ function BusinessMenu() {
 
       <footer className="menu-footer">
         <Link to="/home">
-          {/* the white logo when the phone is in dark mode */}
-          <picture>
-            <source srcSet="/logo/logo-en-light.svg" media="(prefers-color-scheme: dark)" />
-            <img src="/logo/logo-en.svg" alt="quenu" />
-          </picture>
+          {/* the white logo in dark mode */}
+          <img src={logoFor('en', theme === 'dark')} alt="quenu" />
         </Link>
       </footer>
     </div>

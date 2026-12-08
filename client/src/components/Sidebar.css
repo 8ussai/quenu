@@ -55,7 +55,7 @@
 .sidebar-link {
   width: 100%;
   background: none;
-  color: var(--ink);
+  color: var(--text);
   text-align: start;
   display: flex;
   align-items: center;
@@ -66,7 +66,7 @@
 }
 
 .sidebar-link:hover {
-  background: rgba(18, 22, 20, 0.05);
+  background: var(--hover);
 }
 
 .sidebar-link:active {
@@ -126,13 +126,13 @@
   gap: 10px;
   padding: 7px 10px;
   border-radius: 10px;
-  color: var(--ink);
+  color: var(--text);
   text-decoration: none;
   font-size: 14px;
 }
 
 .sidebar-sublink:hover {
-  background: rgba(18, 22, 20, 0.05);
+  background: var(--hover);
 }
 
 .sidebar-sublink img {
@@ -192,7 +192,7 @@
     padding: 0;
   }
 
-  .sidebar-top .segmented {
+  .sidebar-top .corner-switches {
     margin-inline-start: auto;
   }
 
@@ -211,7 +211,7 @@
   .sidebar-toggle span {
     height: 2px;
     border-radius: 2px;
-    background: var(--ink);
+    background: var(--text);
     transition: transform 0.2s;
   }
 

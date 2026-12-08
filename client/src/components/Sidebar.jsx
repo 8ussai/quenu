@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n.jsx'
 import { logoFor } from '../config.js'
 import LanguageSwitch from './LanguageSwitch.jsx'
+import ThemeSwitch from './ThemeSwitch.jsx'
+import { useTheme } from '../theme.jsx'
 import './Sidebar.css'
 
 // links: [{ id, label, badge, children }]
@@ -10,6 +12,7 @@ import './Sidebar.css'
 //   children (optional): [{ id, label, image, to }]. The link then opens a sublist instead of calling onChange.
 function Sidebar({ links, section, onChange, onLogoClick, footer }) {
   const { t, lang } = useLanguage()
+  const { theme } = useTheme()
   const [openIds, setOpenIds] = useState([]) // links whose sublist is open
   const [mobileOpen, setMobileOpen] = useState(false) // the menu on phones
 
@@ -26,9 +29,12 @@ function Sidebar({ links, section, onChange, onLogoClick, footer }) {
     <aside className={mobileOpen ? 'sidebar frosted open' : 'sidebar frosted'}>
       <div className="sidebar-top">
         <button className="sidebar-logo" onClick={onLogoClick}>
-          <img src={logoFor(lang)} alt="quenu" />
+          <img src={logoFor(lang, theme === 'dark')} alt="quenu" />
         </button>
-        <LanguageSwitch />
+        <div className="corner-switches">
+          <LanguageSwitch />
+          <ThemeSwitch />
+        </div>
         <button
           className="sidebar-toggle"
           onClick={() => setMobileOpen(!mobileOpen)}

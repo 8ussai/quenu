@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { localName } from '../config.js'
 import { useLanguage } from '../i18n.jsx'
 import LanguageSwitch from './LanguageSwitch.jsx'
+import ThemeSwitch from './ThemeSwitch.jsx'
 
 const SUGGESTIONS = 4 // how many real menus to suggest
 
@@ -23,7 +24,7 @@ function MenuNotFound({ slug }) {
 
   return (
     <div className="menu-message lost">
-      <div className="menu-corner"><LanguageSwitch /></div>
+      <div className="menu-corner corner-switches"><LanguageSwitch /><ThemeSwitch /></div>
 
       <button
         type="button"

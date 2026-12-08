@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLanguage } from '../i18n.jsx'
+import { onlyPhone } from '../config.js'
 
 const emptyForm = {
   businessName: '',
@@ -16,7 +17,9 @@ function JoinForm() {
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
 
   function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value })
+    const { name, value } = e.target
+    // the phone keeps only numbers (laptops let you type letters in it)
+    setForm({ ...form, [name]: name === 'phone' ? onlyPhone(value) : value })
   }
 
   async function handleSubmit(e) {
@@ -67,7 +70,16 @@ function JoinForm() {
         <div className="join-row">
           <label>
             {t('join.phone')}
-            <input name="phone" type="tel" dir="ltr" value={form.phone} onChange={handleChange} required />
+            <input
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              dir="ltr"
+              pattern="\+?[0-9]{7,15}"
+              value={form.phone}
+              onChange={handleChange}
+              required
+            />
           </label>
 
           <label>

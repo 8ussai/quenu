@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { adminFetch } from '../../adminApi.js'
 import { useLanguage } from '../../i18n.jsx'
-import { formatDate, formatPrice, localName } from '../../config.js'
+import { formatDate, formatPrice, localName, onlyPhone } from '../../config.js'
 import { DEFAULT_COLOR, menuThemeStyle, themeColor } from '../../menuTheme.js'
 import { SETUP_PRICE, billLines, countItems, packageForItems, packages } from '../../prices.js'
 import ImageUpload from './ImageUpload.jsx'
@@ -266,7 +266,7 @@ function BusinessForm({ business, onSaved, onCancel }) {
           </label>
           <label>
             {t('form.phone')}
-            <input type="tel" dir="ltr" value={form.owner.phone} onChange={(e) => setNested('owner', 'phone', e.target.value)} required />
+            <input type="tel" inputMode="tel" dir="ltr" value={form.owner.phone} onChange={(e) => setNested('owner', 'phone', onlyPhone(e.target.value))} required />
           </label>
           <label>
             {t('form.email')}

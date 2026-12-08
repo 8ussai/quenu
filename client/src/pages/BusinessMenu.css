@@ -1,5 +1,5 @@
 /* Menu colours. The admin picks one colour (--brand); menuTheme.js makes the
-   other --light-* and --dark-* colours from it. The menu follows the phone's dark mode. */
+   other --light-* and --dark-* colours from it. Dark mode comes from theme.jsx. */
 .menu {
   --menu-bg: var(--light-bg);
   --menu-surface: var(--white);
@@ -13,26 +13,25 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  .menu {
-    --menu-bg: var(--dark-bg);
-    --menu-surface: var(--dark-surface);
-    --menu-text: var(--white);
-    --menu-muted: #A8B2AE;
-    --menu-accent: var(--dark-accent);
-    --menu-chip: rgba(255, 255, 255, 0.12);
-    --menu-hairline: rgba(255, 255, 255, 0.1);
-    color-scheme: dark;
-  }
+/* dark mode (from the device or the switch, see theme.jsx) */
+[data-theme='dark'] .menu {
+  --menu-bg: var(--dark-bg);
+  --menu-surface: var(--dark-surface);
+  --menu-text: var(--white);
+  --menu-muted: #A8B2AE;
+  --menu-accent: var(--dark-accent);
+  --menu-chip: rgba(255, 255, 255, 0.12);
+  --menu-hairline: rgba(255, 255, 255, 0.1);
+  color-scheme: dark;
+}
 
-  .menu .segmented button.active {
-    background: rgba(255, 255, 255, 0.25);
-    color: var(--white);
-  }
+[data-theme='dark'] .menu .segmented button.active {
+  background: rgba(255, 255, 255, 0.25);
+  color: var(--white);
+}
 
-  .menu .segmented button {
-    color: inherit;
-  }
+[data-theme='dark'] .menu .segmented button {
+  color: inherit;
 }
 
 /* Page */
@@ -68,14 +67,15 @@
   box-shadow: 0 10px 30px rgba(18, 22, 20, 0.15);
 }
 
-/* language switch in the top corner */
+/* language and light/dark switches in the top corner */
 .menu-corner {
   position: absolute;
   top: 12px;
   inset-inline-end: 12px;
 }
 
-.menu .segmented {
+.menu .segmented,
+.menu .theme-switch {
   background: var(--menu-chip);
   color: var(--menu-text);
 }
@@ -214,7 +214,7 @@
 
 /* Wrong menu address (/wrong-name): the empty plate page */
 .lost {
-  background: var(--snow);
+  background: var(--page);
   gap: 4px;
 }
 
@@ -247,8 +247,8 @@
 }
 
 .lost-shadow { fill: rgba(18, 22, 20, 0.07); }
-.lost-plate-rim { fill: var(--white); stroke: var(--border); stroke-width: 2; }
-.lost-plate-middle { fill: var(--snow); stroke: var(--mist); stroke-width: 3; }
+.lost-plate-rim { fill: var(--card); stroke: var(--border); stroke-width: 2; }
+.lost-plate-middle { fill: var(--page); stroke: var(--mist); stroke-width: 3; }
 .lost-crumb { fill: #E3C9A0; }
 .lost-fork, .lost-knife { fill: var(--slate); }
 .lost-line { fill: none; stroke: var(--slate); stroke-width: 4; stroke-linecap: round; }
@@ -297,7 +297,7 @@
 .lost-try {
   font-size: 17px;
   margin: 8px 0 12px;
-  color: var(--ink);
+  color: var(--text);
 }
 
 .lost-menus {
@@ -313,10 +313,10 @@
   align-items: center;
   gap: 8px;
   padding: 16px 12px;
-  background: var(--white);
+  background: var(--card);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  color: var(--ink);
+  color: var(--text);
   text-decoration: none;
   font-weight: 600;
   transition: transform 0.15s, box-shadow 0.15s;

@@ -33,3 +33,11 @@ export function localName(name, lang = 'ar') {
 export function logoFor(lang, light = false) {
   return `/logo/logo-${lang}${light ? '-light' : ''}.svg`
 }
+
+// Keeps only what a phone number can have: digits and one + at the start.
+// Arabic digits (٠١٢…) become 0 1 2…, so an Arabic keyboard works too.
+export function onlyPhone(text) {
+  const latin = text.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+  const plus = latin.trimStart().startsWith('+') ? '+' : ''
+  return plus + latin.replace(/\D/g, '')
+}
