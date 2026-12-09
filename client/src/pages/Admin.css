@@ -41,7 +41,7 @@
 .login-corner {
   position: absolute;
   top: 16px;
-  inset-inline-end: 16px;
+  inset-inline-start: 16px;
 }
 
 /* Sidebar logout */
