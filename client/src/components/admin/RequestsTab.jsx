@@ -5,10 +5,25 @@ import { formatDateTime } from '../../config.js'
 
 const filters = ['new', 'done', 'all']
 
-function RequestsTab({ requests, setRequests, loading, error }) {
+// requests: the ones loaded so far; total: how many the server has
+function RequestsTab({ requests, setRequests, total, setTotal, onLoadMore, loading, error }) {
   const { t, lang } = useLanguage()
   const [filter, setFilter] = useState('new')
   const [actionError, setActionError] = useState('')
+  const [loadingMore, setLoadingMore] = useState(false)
+  const hasMore = requests.length < total
+
+  async function loadMore() {
+    setLoadingMore(true)
+    try {
+      await onLoadMore()
+      setActionError('')
+    } catch (err) {
+      setActionError(err.message)
+    } finally {
+      setLoadingMore(false)
+    }
+  }
 
   const shown = filter === 'all' ? requests : requests.filter((r) => r.status === filter)
 
@@ -28,6 +43,7 @@ function RequestsTab({ requests, setRequests, loading, error }) {
     try {
       await adminFetch(`/requests/${request._id}`, { method: 'DELETE' })
       setRequests(requests.filter((r) => r._id !== request._id))
+      setTotal(total - 1)
       setActionError('')
     } catch (err) {
       setActionError(err.message)
@@ -40,10 +56,10 @@ function RequestsTab({ requests, setRequests, loading, error }) {
 
       <div className="segmented filters">
         {filters.map((id) => {
-          const count = id === 'all' ? requests.length : requests.filter((r) => r.status === id).length
+          const count = id === 'all' ? total : requests.filter((r) => r.status === id).length
           return (
             <button key={id} className={filter === id ? 'active' : ''} onClick={() => setFilter(id)}>
-              {t(`filter.${id}`)} ({count})
+              {t(`filter.${id}`)} ({count}{id !== 'all' && hasMore ? '+' : ''})
             </button>
           )
         })}
@@ -85,6 +101,12 @@ function RequestsTab({ requests, setRequests, loading, error }) {
           </div>
         ))}
       </div>
+
+      {hasMore && (
+        <button className="secondary load-more" onClick={loadMore} disabled={loadingMore}>
+          {loadingMore ? t('loading') : t('requests.more', { shown: requests.length, total })}
+        </button>
+      )}
     </div>
   )
 }

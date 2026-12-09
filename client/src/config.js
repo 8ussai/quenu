@@ -29,6 +29,18 @@ export function localName(name, lang = 'ar') {
   return name?.[lang] || name?.[other] || ''
 }
 
+// Gets the public list of businesses. Always gives an array (empty if the server fails),
+// so a page that lists them never breaks.
+export async function fetchBusinesses() {
+  try {
+    const res = await fetch('/api/businesses')
+    const data = await res.json()
+    return res.ok && Array.isArray(data) ? data : []
+  } catch {
+    return []
+  }
+}
+
 // The logo for each language (and light versions for dark backgrounds)
 export function logoFor(lang, light = false) {
   return `/logo/logo-${lang}${light ? '-light' : ''}.svg`

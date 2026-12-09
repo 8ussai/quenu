@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { localName } from '../config.js'
+import { fetchBusinesses, localName } from '../config.js'
 import { useLanguage } from '../i18n.jsx'
 import LanguageSwitch from './LanguageSwitch.jsx'
 import ThemeSwitch from './ThemeSwitch.jsx'
@@ -15,11 +15,8 @@ function MenuNotFound({ slug }) {
   const [spins, setSpins] = useState(0) // a new number restarts the spin animation
 
   useEffect(() => {
-    fetch('/api/businesses')
-      .then((res) => res.json())
-      // a different few each time, so it feels like a suggestion
-      .then((data) => setMenus([...data].sort(() => Math.random() - 0.5).slice(0, SUGGESTIONS)))
-      .catch(() => setMenus([]))
+    // a different few each time, so it feels like a suggestion
+    fetchBusinesses().then((data) => setMenus([...data].sort(() => Math.random() - 0.5).slice(0, SUGGESTIONS)))
   }, [])
 
   return (

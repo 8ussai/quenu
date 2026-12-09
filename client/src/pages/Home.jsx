@@ -7,7 +7,7 @@ import Pricing from '../components/Pricing.jsx'
 import Faq from '../components/Faq.jsx'
 import JoinForm from '../components/JoinForm.jsx'
 import { useLanguage } from '../i18n.jsx'
-import { localName, logoFor } from '../config.js'
+import { fetchBusinesses, localName, logoFor } from '../config.js'
 import { useTheme } from '../theme.jsx'
 import './Home.css'
 
@@ -174,10 +174,7 @@ function Home() {
 
   // the server sends them oldest first
   useEffect(() => {
-    fetch('/api/businesses')
-      .then((res) => res.json())
-      .then((data) => setBusinesses(data))
-      .catch(() => setBusinesses([]))
+    fetchBusinesses().then(setBusinesses)
   }, [])
 
   const restaurants = businesses.filter((b) => b.type === 'restaurant')

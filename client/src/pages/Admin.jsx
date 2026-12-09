@@ -7,25 +7,38 @@ import { adminFetch, clearPassword, getPassword } from '../adminApi.js'
 import { useLanguage } from '../i18n.jsx'
 import './Admin.css'
 
+const REQUESTS_PAGE = 100 // the most the server sends at once
+
 function Admin() {
   const { t } = useLanguage()
   const [loggedIn, setLoggedIn] = useState(Boolean(getPassword()))
   const [section, setSection] = useState('requests')
   const [requests, setRequests] = useState([])
+  const [requestsTotal, setRequestsTotal] = useState(0) // all requests on the server, not only the loaded ones
   const [businesses, setBusinesses] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
     if (!loggedIn) return
-    Promise.all([adminFetch('/requests'), adminFetch('/businesses')])
+    Promise.all([adminFetch(`/requests?page=1&limit=${REQUESTS_PAGE}`), adminFetch('/businesses')])
       .then(([requestsData, businessesData]) => {
-        setRequests(requestsData)
+        setRequests(requestsData.items)
+        setRequestsTotal(requestsData.total)
         setBusinesses(businessesData)
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
   }, [loggedIn])
+
+  // the server sends requests a page at a time, newest first
+  async function loadMoreRequests() {
+    const page = Math.floor(requests.length / REQUESTS_PAGE) + 1
+    const data = await adminFetch(`/requests?page=${page}&limit=${REQUESTS_PAGE}`)
+    const known = new Set(requests.map((r) => r._id))
+    setRequests([...requests, ...data.items.filter((r) => !known.has(r._id))])
+    setRequestsTotal(data.total)
+  }
 
   function logout() {
     clearPassword()
@@ -61,7 +74,15 @@ function Admin() {
 
       <main className="layout-main">
         {section === 'requests' && (
-          <RequestsTab requests={requests} setRequests={setRequests} loading={loading} error={error} />
+          <RequestsTab
+            requests={requests}
+            setRequests={setRequests}
+            total={requestsTotal}
+            setTotal={setRequestsTotal}
+            onLoadMore={loadMoreRequests}
+            loading={loading}
+            error={error}
+          />
         )}
         {section === 'businesses' && (
           <BusinessesTab businesses={businesses} setBusinesses={setBusinesses} loading={loading} error={error} />

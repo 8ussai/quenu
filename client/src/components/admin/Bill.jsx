@@ -3,9 +3,12 @@ import { translate } from '../../translations.js'
 import { formatDate, formatPrice, localName, logoFor } from '../../config.js'
 import { billLines, businessPackage } from '../../prices.js'
 
-// A short number for the bill, made from the business id, like Q-2026-8B5B
+// The bill number, like Q-2026-A3F09C: the year the contract starts and the end of the business id.
+// It is the same every time the bill is printed. The last 6 characters of a MongoDB id
+// are a counter, so two businesses don't get the same number.
 function billNumber(business) {
-  return `Q-${new Date().getFullYear()}-${business._id.slice(-4).toUpperCase()}`
+  const year = new Date(business.contract.startDate).getUTCFullYear()
+  return `Q-${year}-${business._id.slice(-6).toUpperCase()}`
 }
 
 // lang: the language the bill is printed in ('ar' or 'en')

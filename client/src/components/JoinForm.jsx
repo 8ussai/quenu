@@ -59,12 +59,12 @@ function JoinForm() {
       <form className="card join-form" onSubmit={handleSubmit}>
         <label>
           {t('join.businessName')}
-          <input name="businessName" value={form.businessName} onChange={handleChange} required />
+          <input name="businessName" value={form.businessName} onChange={handleChange} maxLength={100} required />
         </label>
 
         <label>
           {t('join.ownerName')}
-          <input name="ownerName" value={form.ownerName} onChange={handleChange} required />
+          <input name="ownerName" value={form.ownerName} onChange={handleChange} maxLength={100} required />
         </label>
 
         <div className="join-row">
@@ -84,7 +84,7 @@ function JoinForm() {
 
           <label>
             {t('join.email')}
-            <input name="email" type="email" dir="ltr" value={form.email} onChange={handleChange} required />
+            <input name="email" type="email" dir="ltr" value={form.email} onChange={handleChange} maxLength={100} required />
           </label>
         </div>
 
@@ -98,7 +98,7 @@ function JoinForm() {
 
         <label>
           {t('join.message')}
-          <textarea name="message" rows="4" value={form.message} onChange={handleChange} />
+          <textarea name="message" rows="4" value={form.message} onChange={handleChange} maxLength={1000} />
         </label>
 
         {status === 'error' && <p className="error">{t('join.error')}</p>}

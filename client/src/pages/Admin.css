@@ -814,3 +814,9 @@ button.icon:hover {
   padding: 0;
   border-top: none;
 }
+
+/* "Show more" under the join requests */
+.load-more {
+  display: block;
+  margin: 20px auto 0;
+}

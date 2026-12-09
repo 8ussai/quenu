@@ -19,10 +19,19 @@ function toInputDate(date) {
   return date ? new Date(date).toISOString().slice(0, 10) : ''
 }
 
-// The contract ends the given number of years after it starts
+// Today on the admin's own calendar, like "2026-12-09".
+// (toISOString would give the UTC date, which is still yesterday in Jordan until 3 am.)
+function todayInputDate() {
+  const now = new Date()
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}
+
+// The contract ends the given number of years after it starts.
+// "2026-12-07" is read as midnight UTC, so the years are added in UTC too.
 function endDate(startDate, years) {
   const date = new Date(startDate)
-  date.setFullYear(date.getFullYear() + Number(years))
+  date.setUTCFullYear(date.getUTCFullYear() + Number(years))
   return toInputDate(date)
 }
 
@@ -38,7 +47,7 @@ function emptyBusiness() {
     categories: [],
     items: [newItem()],
     billing: { package: 'small' },
-    contract: { startDate: toInputDate(new Date()), years: 1 },
+    contract: { startDate: todayInputDate(), years: 1 },
   }
 }
 
