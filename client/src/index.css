@@ -89,6 +89,39 @@ body {
   margin: 0;
 }
 
+/* Hide the browser's page scrollbar (the page still scrolls).
+   The scroll line below shows how far down you are instead. */
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+/* The scroll line: fills from the start of the line (right in Arabic, left in English) */
+.scroll-line {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  height: 3px;
+  background: var(--mint);
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: 100;
+  pointer-events: none;
+}
+
+[dir='rtl'] .scroll-line {
+  transform-origin: right;
+}
+
+@media print {
+  .scroll-line {
+    display: none;
+  }
+}
+
 h1 { font-size: 34px; font-weight: 700; line-height: 1.2; }
 h2 { font-size: 22px; font-weight: 600; line-height: 1.3; }
 p  { font-weight: 400; color: var(--slate); line-height: 1.7; }
