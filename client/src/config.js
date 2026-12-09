@@ -34,6 +34,11 @@ export function logoFor(lang, light = false) {
   return `/logo/logo-${lang}${light ? '-light' : ''}.svg`
 }
 
+// The square symbol, white on dark backgrounds
+export function symbolFor(light = false) {
+  return `/logo/symbol${light ? '-light' : ''}.svg`
+}
+
 // Keeps only what a phone number can have: digits and one + at the start.
 // Arabic digits (٠١٢…) become 0 1 2…, so an Arabic keyboard works too.
 export function onlyPhone(text) {

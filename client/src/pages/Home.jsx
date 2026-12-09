@@ -8,6 +8,7 @@ import Faq from '../components/Faq.jsx'
 import JoinForm from '../components/JoinForm.jsx'
 import { useLanguage } from '../i18n.jsx'
 import { localName, logoFor } from '../config.js'
+import { useTheme } from '../theme.jsx'
 import './Home.css'
 
 const YEAR = new Date().getFullYear() // for the copyright line
@@ -168,6 +169,7 @@ function PartnersStrip({ businesses, lang }) {
 
 function Home() {
   const { t, lang } = useLanguage()
+  const { theme } = useTheme()
   const [businesses, setBusinesses] = useState([])
 
   // the server sends them oldest first
@@ -221,7 +223,7 @@ function Home() {
             <JoinForm />
 
             <div className="footer-bottom">
-              <img src={logoFor(lang)} alt="quenu" />
+              <img src={logoFor(lang, theme === 'dark')} alt="quenu" />
               <span>{t('footer.rights', { year: YEAR })}</span>
               <bdi>qu-enu.com</bdi>
             </div>

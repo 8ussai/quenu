@@ -1,7 +1,10 @@
 import { useLanguage } from '../i18n.jsx'
+import { useTheme } from '../theme.jsx'
+import { symbolFor } from '../config.js'
 
 function Intro({ restaurantsCount, marketsCount, onJoin, onPrices }) {
   const { t } = useLanguage()
+  const { theme } = useTheme()
 
   return (
     <>
@@ -15,7 +18,7 @@ function Intro({ restaurantsCount, marketsCount, onJoin, onPrices }) {
             <button className="hero-secondary" onClick={onPrices}>{t('intro.prices')}</button>
           </div>
         </div>
-        <img src="/logo/symbol.svg" alt="" className="hero-symbol" />
+        <img src={symbolFor(theme === 'dark')} alt="" className="hero-symbol" />
       </section>
 
       <section className="stats">

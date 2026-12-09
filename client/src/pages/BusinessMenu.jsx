@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import QRCode from 'qrcode'
-import { SITE_URL, formatPrice, localName, logoFor } from '../config.js'
+import { SITE_URL, formatPrice, localName, logoFor, symbolFor } from '../config.js'
 import { menuThemeStyle } from '../menuTheme.js'
 import { useLanguage } from '../i18n.jsx'
 import { useTheme } from '../theme.jsx'
@@ -99,7 +99,7 @@ function BusinessMenu() {
     return (
       <div className="menu-message">
         <div className="menu-corner corner-switches"><LanguageSwitch /><ThemeSwitch /></div>
-        <img src="/logo/symbol.svg" alt="" className="menu-message-icon" />
+        <img src={symbolFor(theme === 'dark')} alt="" className="menu-message-icon" />
         <h1>{t(title)}</h1>
         <p>{t(text)}</p>
         <Link to="/home">{t('menu.home')}</Link>
