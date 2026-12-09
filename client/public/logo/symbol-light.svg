@@ -5,6 +5,6 @@
     <path fill-rule="evenodd" d="M32 0H108A32 32 0 0 1 140 32V108A32 32 0 0 1 108 140H32A32 32 0 0 1 0 108V32A32 32 0 0 1 32 0ZM46 36H94A10 10 0 0 1 104 46V94A10 10 0 0 1 94 104H46A10 10 0 0 1 36 94V46A10 10 0 0 1 46 36Z"/>
     <rect x="52" y="52" width="36" height="36" rx="8"/>
   </g>
-  <rect x="110" y="110" width="40" height="40" rx="9" fill="#00B37E"/>
+  <rect x="110" y="110" width="40" height="40" rx="9" fill="#F28C28"/>
 </g>
 </svg>

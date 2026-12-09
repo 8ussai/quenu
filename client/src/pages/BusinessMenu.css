@@ -272,7 +272,7 @@
 
 .lost-shadow { fill: rgba(18, 22, 20, 0.07); }
 .lost-plate-rim { fill: var(--card); stroke: var(--border); stroke-width: 2; }
-.lost-plate-middle { fill: var(--page); stroke: var(--mist); stroke-width: 3; }
+.lost-plate-middle { fill: var(--page); stroke: var(--green-soft); stroke-width: 3; }
 .lost-crumb { fill: #E3C9A0; }
 .lost-fork, .lost-knife { fill: var(--slate); }
 .lost-line { fill: none; stroke: var(--slate); stroke-width: 4; stroke-linecap: round; }
