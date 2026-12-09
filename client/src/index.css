@@ -7,7 +7,8 @@
 :root,
 .doc {
   /* brand colours: these never change */
-  --mint: #00B37E;
+  --green: #0F5C45;         /* primary */
+  --orange: #F28C28;        /* secondary: highlights */
   --ink: #121614;
   --snow: #F6F8F7;
   --white: #FFFFFF;
@@ -17,8 +18,10 @@
   --card: var(--white);     /* cards, boxes */
   --text: var(--ink);
   --slate: #5C6662;         /* softer text */
-  --mint-dark: #007A55;     /* mint text and links */
-  --mist: #DDF5EA;          /* soft mint background */
+  --green-text: #0F5C45;    /* green text and links */
+  --green-soft: #E3F0EB;    /* soft green background */
+  --green-hover: #0B4A37;   /* primary button when hovered */
+  --orange-soft: #FDEBD9;   /* soft orange background */
   --fill: #ECEFEE;          /* input and secondary button background */
   --fill-hover: #E2E6E4;
   --raised: var(--white);   /* the chosen button in a segmented control */
@@ -33,13 +36,13 @@
   --danger-bg-hover: #F7D3CE;
   --warn: #8A5A00;
   --warn-bg: #FFF3D6;
-  --footer-bg: var(--ink);
+  --footer-bg: #0B4435;
   --shadow: 0 1px 2px rgba(18, 22, 20, 0.04), 0 8px 24px rgba(18, 22, 20, 0.06);
   --shadow-hover: 0 2px 4px rgba(18, 22, 20, 0.05), 0 14px 32px rgba(18, 22, 20, 0.1);
 
   --radius: 20px;
   --radius-small: 12px;
-  --focus: 0 0 0 4px rgba(0, 179, 126, 0.22);
+  --focus: 0 0 0 4px rgba(15, 92, 69, 0.22);
 }
 
 [data-theme='dark'] {
@@ -47,8 +50,11 @@
   --card: #181D1B;
   --text: #EEF2F0;
   --slate: #9AA5A0;
-  --mint-dark: #3DD6A3;
-  --mist: #12362A;
+  --green-text: #5CC8A0;
+  --green-soft: #133B2F;
+  --green-hover: #13704F;
+  --orange-soft: #3D2810;
+  --focus: 0 0 0 4px rgba(92, 200, 160, 0.3);
   --fill: #242B28;
   --fill-hover: #2D3531;
   --raised: #3A4340;
@@ -105,7 +111,7 @@ html::-webkit-scrollbar {
   top: 0;
   inset-inline: 0;
   height: 3px;
-  background: var(--mint);
+  background: var(--orange);
   transform: scaleX(0);
   transform-origin: left;
   z-index: 100;
@@ -133,14 +139,14 @@ p  { font-weight: 400; color: var(--slate); line-height: 1.7; }
 }
 
 a {
-  color: var(--mint-dark);
+  color: var(--green-text);
 }
 
-/* Buttons: pills. Primary is mint; .secondary is a soft grey fill */
+/* Buttons: pills. Primary is green; .secondary is a soft grey fill */
 button {
   font: inherit;
   font-weight: 500;
-  background: var(--mint);
+  background: var(--green);
   color: var(--white);
   border: none;
   border-radius: 999px;
@@ -150,7 +156,7 @@ button {
 }
 
 button:hover {
-  background: #00A372;
+  background: var(--green-hover);
 }
 
 button:active {
@@ -183,7 +189,7 @@ button.secondary:hover {
   font-weight: 400;
 }
 
-/* Inputs: filled, no border, mint ring when focused */
+/* Inputs: filled, no border, green ring when focused */
 input, textarea, select {
   font: inherit;
   color: var(--text);
@@ -197,7 +203,7 @@ input, textarea, select {
 input:focus, textarea:focus, select:focus {
   outline: none;
   background: var(--card);
-  border-color: var(--mint);
+  border-color: var(--green);
   box-shadow: var(--focus);
 }
 
@@ -215,7 +221,7 @@ input::placeholder, textarea::placeholder {
 .label {
   font-size: 14px;
   font-weight: 500;
-  color: var(--mint-dark);
+  color: var(--green-text);
 }
 
 .error {

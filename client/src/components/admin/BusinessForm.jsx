@@ -11,7 +11,7 @@ import ItemsEditor from './ItemsEditor.jsx'
 import { newCategory, newItem } from './menuParts.js'
 
 // Quick picks from the brand palette; any other colour can be chosen too
-const presetColors = ['#00B37E', '#007A55', '#121614', '#5C6662', '#DDF5EA', '#F6F8F7']
+const presetColors = ['#0F5C45', '#F28C28', '#121614', '#5C6662', '#E3F0EB', '#F6F8F7']
 const yearOptions = [1, 2, 3, 4, 5]
 
 // "2026-12-07T00:00:00.000Z" -> "2026-12-07" (the format date inputs use)

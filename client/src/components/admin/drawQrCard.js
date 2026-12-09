@@ -5,7 +5,7 @@ const WIDTH = 1200
 const HEIGHT = 1700
 
 const INK = '#121614'
-const MINT = '#00B37E'
+const GREEN = '#0F5C45'
 const SLATE = '#5C6662'
 const FONT = '"Readex Pro", sans-serif'
 
@@ -66,7 +66,7 @@ export async function drawQrCard(canvas, business, name, menuUrl, scanText) {
   ctx.direction = /[\u0600-\u06FF]/.test(scanText) ? 'rtl' : 'ltr'
   ctx.fillText(scanText, WIDTH / 2, 505)
 
-  // QR code inside a mint frame
+  // QR code inside a green frame
   const qrSize = 680
   const qrX = (WIDTH - qrSize) / 2
   const qrY = 620
@@ -78,7 +78,7 @@ export async function drawQrCard(canvas, business, name, menuUrl, scanText) {
     color: { dark: INK, light: '#FFFFFF' },
   })
 
-  ctx.strokeStyle = MINT
+  ctx.strokeStyle = GREEN
   ctx.lineWidth = 10
   roundedRect(ctx, qrX - 50, qrY - 50, qrSize + 100, qrSize + 100, 48)
   ctx.stroke()

@@ -55,7 +55,7 @@ const businessSchema = new mongoose.Schema({
     },
     theme: {
         type: String,
-        default: '#00B37E',
+        default: '#0F5C45', 
         match: /^#[0-9a-fA-F]{6}$/,
     },
     owner: {

@@ -8,7 +8,7 @@ const DARK_SURFACE = '#1E2421'
 // menus saved before the colour picker had these names
 const OLD_THEMES = { mint: '#00B37E', dark: '#121614', light: '#F6F8F7' }
 
-export const DEFAULT_COLOR = '#00B37E'
+export const DEFAULT_COLOR = '#0F5C45'
 
 export function themeColor(theme) {
   if (/^#[0-9a-f]{6}$/i.test(theme || '')) return theme
