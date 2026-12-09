@@ -41,8 +41,11 @@
   min-width: 0;
 }
 
+/* the English logo is wider than the Arabic one: it shrinks to fit next to the switches */
 .sidebar-logo img {
-  height: 28px;
+  height: auto;
+  max-height: 28px;
+  max-width: 100%;
   display: block;
 }
 

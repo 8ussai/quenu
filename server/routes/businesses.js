@@ -12,7 +12,7 @@ router.get("/", async (req, res) => {
       filter.type = type;
     }
 
-    const businesses = await Business.find(filter).select("name slug type logo").sort({ createdAt: 1 })
+    const businesses = await Business.find(filter).select("name slug type logo expiresAt").sort({ createdAt: 1 })
 
     res.json(businesses);
   } catch (err) {

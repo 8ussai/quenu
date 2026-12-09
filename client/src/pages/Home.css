@@ -188,13 +188,49 @@
 }
 
 /* Partners */
+/* Partners: one row. With few partners it stands still, with many it scrolls by itself */
 .partners {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 16px;
+  overflow: hidden;
+  padding: 8px 0 12px; /* room for the card shadow */
+}
+
+.partners-track {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.partners.moving {
+  /* the cards fade in and out at the edges */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+/* Home.jsx moves the track and follows the mouse or finger */
+.partners.moving {
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y; /* up/down still scrolls the page, left/right drags the strip */
+}
+
+.partners.moving.dragging {
+  cursor: grabbing;
+}
+
+.partners.moving.dragging .partner {
+  pointer-events: none; /* no hover lift while dragging */
+}
+
+.partners.moving .partners-track {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  width: max-content;
 }
 
 .partner {
+  width: 140px;
+  flex-shrink: 0;
+  margin: 8px; /* margin, not gap, so both copies of the list are exactly the same width */
   display: flex;
   flex-direction: column;
   align-items: center;
