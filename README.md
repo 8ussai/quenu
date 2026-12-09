@@ -12,105 +12,77 @@
 
 # quenu · كوينو
 
-A website for creating digital menus for small businesses. A business builds its menu once and shares it as a QR code: customers scan it and the menu opens on their phone.
+**Digital menus for small restaurants and markets.** A business gets its menu online once and shares it as a QR code. Customers scan the code and the menu opens on their phone, in Arabic or English. No app to install.
 
-موقع لإنشاء منيو رقمي للمشاريع الصغيرة. المشروع يجهّز المنيو مرة وحدة ويشاركه كرمز QR: الزبون بمسحه وبتطلع المنيو على جواله.
+**منيو رقمي للمطاعم والمحلات الصغيرة.** المشروع يجهّز المنيو مرة وحدة ويشاركه كرمز QR: الزبون بمسحه وبتطلع المنيو على جواله، بالعربي أو بالإنجليزي، بدون أي تطبيق.
 
-[qu-enu.com](https://qu-enu.com)
+🌐 [qu-enu.com](https://qu-enu.com) · 🛠️ Developer guide: [DEVELOPMENT.md](DEVELOPMENT.md)
 
-## Pages
+---
 
-| Page | What it is |
-|---|---|
-| `/home` | Introduction, the "be part of us" form, and lists of restaurants and markets |
-| `/<slug>` | A business's menu, for example `/al-sham-restaurant` |
-| `/admin` | Admin panel (password): join requests, menus, QR cards, bills and contracts |
+## What it does
+
+**For customers**
+- Scan a QR code at the table and the menu opens straight away.
+- The menu is in Arabic or English, with light and dark mode. It follows the phone's settings and can be switched.
+- A QR code at the bottom of the menu lets them share it with someone else.
+
+**For businesses**
+- A menu in the business's own colour, with its logo, categories, photos and prices.
+- A printable QR card for tables and the shop window.
+- Three packages by menu size (up to 100 items, up to 500, and no limit).
+
+**For the quenu team (admin panel)**
+- Join requests from the website, marked new or done.
+- Create and edit menus. The colour picker previews the menu in light and dark mode.
+- QR cards, bills and contracts, printable in Arabic or English.
+- Each menu shows when its subscription ends; expired menus go offline by themselves.
 
 ## Built with
 
-MERN: **MongoDB** (local), **Express**, **React** (Vite) and **Node.js**.
-
-```
-server/   Express API: models, routes, uploaded images
-client/   React website
-```
-
-## Running the project
-
-### 1. Install
-
-- [Node.js](https://nodejs.org) 20 or newer
-- [MongoDB Community Server](https://www.mongodb.com/try/download/community), running on your computer
-
-### 2. Server
-
-```bash
-cd server
-npm install
-```
-
-Create `server/.env`:
-
-```
-PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/quenu
-ADMIN_PASSWORD=choose-a-password
-```
-
-Optional sample data (one restaurant and one market):
-
-```bash
-npm run seed
-```
-
-The sample images are not in git. Put three images named `sample-logo.png`, `sample-logo-2.png` and `sample-item.webp` in `server/uploads/`, or the sample menus will show broken images.
-
-Start the server:
-
-```bash
-npm run dev
-```
-
-It runs on http://localhost:5000. Check http://localhost:5000/api/health shows `{"ok":true}`.
-
-### 3. Client
-
-In a second terminal:
-
-```bash
-cd client
-npm install
-npm run dev
-```
-
-Open http://localhost:5173. Calls to `/api` and `/uploads` are passed to the server.
-
-### 4. Before printing QR cards and contracts
-
-QR codes and contracts use the site's address. While developing it is `localhost:5173`, which only works on your computer. Set the real address in `client/.env`, then restart the client:
-
-```
-VITE_SITE_URL=https://qu-enu.com
-```
-
-## Prices
-
-Prices are fixed in `client/.env`. When creating a menu the admin only chooses a package, and the bill and contract show these numbers:
-
-| | Package 1 (up to 100 items) | Package 2 (100 to 500) | Package 3 (more than 500) |
-|---|---|---|---|
-| Setup and QR code (once) | 80 JOD | 80 JOD | 80 JOD |
-| Installation (once) | 20 JOD | 35 JOD | 50 JOD |
-| Subscription (each year) | 50 JOD | 70 JOD | 100 JOD |
-
-## Settings
-
-| What | Where |
+| Part | Technology |
 |---|---|
-| Admin password | `ADMIN_PASSWORD` in `server/.env` |
-| Site address in QR codes and contracts | `VITE_SITE_URL` in `client/.env` |
-| Prices and packages | `client/.env` |
-| Currency | `CURRENCY` in `client/src/config.js` |
-| Site text (Arabic and English) | `client/src/translations.js` |
-| Contract terms (Arabic and English) | `contractTerms()` in `client/src/components/admin/Contract.jsx` |
-| Brand colours | top of `client/src/index.css` |
+| Frontend | React 19, React Router, Vite |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB with Mongoose |
+| Uploads | Multer (images on disk) |
+| Security | Helmet, express-rate-limit |
+
+A MERN app: one Express server answers the API and also serves the built React site.
+
+## Engineering highlights
+
+For anyone reviewing the code:
+
+- **Two languages, two directions.** The whole site, the menus and the printed bills and contracts switch between Arabic (right to left) and English (left to right). Business, category and item names are stored in both languages, and each falls back to the other when one is missing.
+- **One colour, a full theme.** The admin picks any colour. The menu works out the rest for light and dark mode and adjusts text colours until they meet the WCAG 4.5 : 1 contrast ratio.
+- **Checked on both sides.** Package item limits, slugs and prices are checked in the admin form and again on the server, so the API can't be used to get around them.
+- **Security reviewed.** A code review found these issues, and each fix was tested with requests made to break it:
+  - Uploads accept only image files, and the server names them itself.
+  - File deletion is limited to the uploads folder, and only removes images no other menu uses.
+  - Wrong admin passwords and join requests are rate limited.
+  - Request bodies are checked field by field, so visitors can't set fields they shouldn't.
+  - Security headers and a Content Security Policy are set.
+- **Load tested.** A typical 30-item menu handled about 700–1,300 requests a second on a single Node process on a developer laptop, with no errors at 500 simultaneous connections. Responses are gzipped (a 500-item menu goes from 106 KB to about 4 KB), and images and built files are cached for a year.
+
+## Project status
+
+The site works from start to finish, but it's still being finished. Known limits:
+
+- **One admin password.** The admin panel has a single shared password, not separate user accounts.
+- **No automated tests yet.** Testing so far has been by hand and with load-test scripts.
+- **Large menus are slow to send.** Menus of 500+ items and the full business list are the slowest requests. The fix (lighter database reads) is planned.
+
+## For developers
+
+Setup, settings, the API, the data model and deployment notes are in **[DEVELOPMENT.md](DEVELOPMENT.md)**.
+
+Quick start:
+
+```bash
+# MongoDB must be running locally
+cd server && npm install && npm run dev     # API on http://localhost:5000
+cd client && npm install && npm run dev     # site on http://localhost:5173
+```
+
+`server/.env` needs `PORT`, `MONGO_URI` and `ADMIN_PASSWORD`. See [DEVELOPMENT.md](DEVELOPMENT.md#settings).
