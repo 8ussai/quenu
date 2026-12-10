@@ -135,6 +135,22 @@
   font-size: 12px;
 }
 
+.doc-links,
+.doc-instagram {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.doc-links {
+  gap: 16px;
+}
+
+.doc-instagram .instagram-icon {
+  width: 13px;
+  height: 13px;
+}
+
 /* Preview inside the window */
 .print-language {
   width: 100%;

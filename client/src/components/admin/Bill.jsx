@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { translate } from '../../translations.js'
-import { formatDate, formatPrice, localName, logoFor } from '../../config.js'
+import { INSTAGRAM_HANDLE, formatDate, formatPrice, localName, logoFor } from '../../config.js'
+import InstagramIcon from '../InstagramIcon.jsx'
 import { billLines, businessPackage } from '../../prices.js'
 
 // The bill number, like Q-2026-A3F09C: the year the contract starts and the end of the business id.
@@ -81,7 +82,13 @@ function Bill({ business, lang }) {
 
       <footer className="doc-footer">
         <span>{t('doc.footer')}</span>
-        <bdi>qu-enu.com</bdi>
+        <span className="doc-links">
+          <span className="doc-instagram">
+            <InstagramIcon />
+            <bdi>@{INSTAGRAM_HANDLE}</bdi>
+          </span>
+          <bdi>qu-enu.com</bdi>
+        </span>
       </footer>
     </div>
   )

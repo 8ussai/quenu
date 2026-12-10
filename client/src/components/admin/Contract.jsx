@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { translate } from '../../translations.js'
-import { SITE_URL, formatDate, formatPrice, localName, logoFor } from '../../config.js'
+import { INSTAGRAM_HANDLE, SITE_URL, formatDate, formatPrice, localName, logoFor } from '../../config.js'
+import InstagramIcon from '../InstagramIcon.jsx'
 import { SETUP_PRICE, businessPackage, hasService } from '../../prices.js'
 
 // ---------------------------------------------------------------
@@ -100,7 +101,13 @@ function Contract({ business, lang }) {
 
       <footer className="doc-footer">
         <span>{t('doc.footer')}</span>
-        <bdi>qu-enu.com</bdi>
+        <span className="doc-links">
+          <span className="doc-instagram">
+            <InstagramIcon />
+            <bdi>@{INSTAGRAM_HANDLE}</bdi>
+          </span>
+          <bdi>qu-enu.com</bdi>
+        </span>
       </footer>
     </div>
   )

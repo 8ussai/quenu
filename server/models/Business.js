@@ -58,6 +58,12 @@ const businessSchema = new mongoose.Schema({
         default: '#0F5C45', 
         match: /^#[0-9a-fA-F]{6}$/,
     },
+    instagram: {
+        type: String,
+        trim: true,
+        lowercase: true,
+        match: /^[a-z0-9._]{1,30}$/
+    },
     owner: {
         name: {
             type: String,

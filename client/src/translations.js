@@ -59,6 +59,7 @@ export const translations = {
     'faq4.q': 'هل يمكنني اختيار لون المنيو؟',
     'faq4.a': 'نعم، نختار معك لوناً يناسب هوية مشروعك.',
     'footer.rights': '© {year} كوينو. جميع الحقوق محفوظة.',
+    'footer.instagram': 'كوينو على إنستغرام',
 
     // join form
     'join.title': 'كن جزءاً منا',
@@ -84,6 +85,7 @@ export const translations = {
     'menu.home': 'الصفحة الرئيسية',
     'menu.empty': 'المنيو فارغ حالياً.',
     'menu.qrText': 'شارك المنيو: خلّي صاحبك يمسح الرمز',
+    'menu.instagram': '{name} على إنستغرام',
     'menu.lostTitle': 'الصحن فاضي!',
     'menu.lostText': 'دوّرنا على "{slug}" بكل المطبخ وما لقيناه. يمكن في غلطة بالرابط؟',
     'menu.lostTry': 'جوعان؟ جرّب واحد من هدول:',
@@ -136,6 +138,7 @@ export const translations = {
     'form.type': 'النوع',
     'form.slug': 'الرابط (بالإنجليزي)',
     'form.logo': 'الشعار',
+    'form.instagram': 'إنستغرام (اختياري)',
     'form.color': 'لون المنيو',
     'form.colorCustom': 'اختار أي لون',
     'theme.dark': 'الوضع الغامق',
@@ -311,6 +314,7 @@ export const translations = {
     'faq4.q': 'Can I choose the menu\'s colour?',
     'faq4.a': 'Yes, we pick a colour with you that matches your brand.',
     'footer.rights': '© {year} quenu. All rights reserved.',
+    'footer.instagram': 'quenu on Instagram',
 
     // join form
     'join.title': 'Join us',
@@ -336,6 +340,7 @@ export const translations = {
     'menu.home': 'Home page',
     'menu.empty': 'This menu is empty for now.',
     'menu.qrText': 'Share this menu: let a friend scan the code',
+    'menu.instagram': '{name} on Instagram',
     'menu.lostTitle': 'This plate is empty!',
     'menu.lostText': 'We searched the whole kitchen for "{slug}" and found nothing cooking. Maybe there\'s a typo in the link?',
     'menu.lostTry': 'Hungry? Try one of these:',
@@ -388,6 +393,7 @@ export const translations = {
     'form.type': 'Type',
     'form.slug': 'Link (English letters)',
     'form.logo': 'Logo',
+    'form.instagram': 'Instagram (optional)',
     'form.color': 'Menu colour',
     'form.colorCustom': 'Choose any colour',
     'theme.dark': 'Dark mode',

@@ -206,13 +206,56 @@
 
 .menu-footer {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
   padding: 24px 16px 40px;
+}
+
+.menu-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--menu-muted);
+  text-decoration: none;
+}
+
+.menu-footer .instagram-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* the business's Instagram: the bigger link, in the menu's colour */
+.menu-instagram {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--menu-surface);
+  border: 1px solid var(--menu-hairline);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.menu-footer .menu-instagram {
+  color: var(--menu-accent);
+}
+
+.menu-footer .menu-instagram .instagram-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Quenu's logo and Instagram: small, together */
+.menu-quenu {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  opacity: 0.6;
 }
 
 .menu-footer img {
   height: 22px;
-  opacity: 0.6;
+  display: block;
 }
 
 /* Not found / expired / error */

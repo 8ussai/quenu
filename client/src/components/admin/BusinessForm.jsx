@@ -42,6 +42,7 @@ function emptyBusiness() {
     type: 'restaurant',
     logo: '',
     theme: DEFAULT_COLOR,
+    instagram: '',
     owner: { name: '', phone: '', email: '' },
     // a menu has categories (each with items) OR one plain list of items, never both
     categories: [],
@@ -63,6 +64,7 @@ function toForm(business) {
     categories: business.categories || [],
     items: business.items || [],
     theme: themeColor(business.theme),
+    instagram: business.instagram || '',
     billing: { package: business.billing.package || 'small', photosAndPrices: hasService(business) },
     contract: {
       startDate: toInputDate(business.contract.startDate),
@@ -74,6 +76,12 @@ function toForm(business) {
 // Only lowercase English letters, numbers and dashes
 function cleanSlug(text) {
   return text.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
+}
+
+// Keeps only the Instagram username: "@qu.enu" or "https://www.instagram.com/qu.enu/" -> "qu.enu"
+function cleanInstagram(text) {
+  const handle = text.trim().replace(/^.*instagram\.com\//i, '').split(/[/?#]/)[0]
+  return handle.toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 30)
 }
 
 // A name needs Arabic or English (or both)
@@ -218,6 +226,18 @@ function BusinessForm({ business, onSaved, onCancel }) {
                 onChange={(e) => set('slug', cleanSlug(e.target.value))}
                 placeholder="al-sham-restaurant"
                 required
+              />
+            </div>
+          </label>
+
+          <label className="full">
+            {t('form.instagram')}
+            <div className="slug-input" dir="ltr">
+              <span>@</span>
+              <input
+                value={form.instagram}
+                onChange={(e) => set('instagram', cleanInstagram(e.target.value))}
+                placeholder="al.sham.restaurant"
               />
             </div>
           </label>

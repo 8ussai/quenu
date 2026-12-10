@@ -5,6 +5,10 @@
 // otherwise the current address is used (localhost while developing).
 export const SITE_URL = import.meta.env.VITE_SITE_URL || window.location.origin
 
+// Quenu's Instagram page, linked in the home footer and printed on bills and contracts
+export const INSTAGRAM_HANDLE = 'qu.enu'
+export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`
+
 const CURRENCY = { ar: 'د.أ', en: 'JOD' }
 const LOCALE = { ar: 'ar-u-nu-latn', en: 'en-GB' }
 

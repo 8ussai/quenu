@@ -116,7 +116,7 @@ The item limits (100 and 500) are in two places, and both must match:
 
 ## Sample data
 
-`scripts/fake-data.js` fills the database with 12 sample menus: one already expired, and one that ends in 8 days. It replaces only its own sample businesses, found by slug.
+`scripts/fake-data.js` **empties the database** (every business and join request, real ones too), then fills it with 12 sample menus and 3 join requests. One menu is already expired and one ends in 8 days. Most have a made-up Instagram username ending in `.demo`, and packages and the optional fee vary. Use it on a local database only.
 
 ```bash
 node scripts/fake-data.js

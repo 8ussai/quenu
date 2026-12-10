@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import QRCode from 'qrcode'
-import { SITE_URL, formatPrice, localName, logoFor, symbolFor } from '../config.js'
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SITE_URL, formatPrice, localName, logoFor, symbolFor } from '../config.js'
 import { menuThemeStyle } from '../menuTheme.js'
 import { useLanguage } from '../i18n.jsx'
 import { useTheme } from '../theme.jsx'
 import LanguageSwitch from '../components/LanguageSwitch.jsx'
 import ThemeSwitch from '../components/ThemeSwitch.jsx'
 import MenuNotFound from '../components/MenuNotFound.jsx'
+import InstagramIcon from '../components/InstagramIcon.jsx'
 import './BusinessMenu.css'
 
 const messageKeys = {
@@ -148,10 +149,30 @@ function BusinessMenu() {
       <MenuQr slug={business.slug} text={t('menu.qrText')} />
 
       <footer className="menu-footer">
-        <Link to="/home">
-          {/* the white logo in dark mode */}
-          <img src={logoFor('en', theme === 'dark')} alt="quenu" />
-        </Link>
+        {/* the business's own Instagram, only when it has one */}
+        {business.instagram && (
+          <a
+            className="menu-instagram"
+            href={`https://www.instagram.com/${business.instagram}/`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t('menu.instagram', { name: localName(business.name, lang) })}
+          >
+            <InstagramIcon />
+            <bdi>@{business.instagram}</bdi>
+          </a>
+        )}
+
+        <div className="menu-quenu">
+          <Link to="/home">
+            {/* the white logo in dark mode */}
+            <img src={logoFor('en', theme === 'dark')} alt="quenu" />
+          </Link>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label={t('footer.instagram')}>
+            <InstagramIcon />
+            <bdi>@{INSTAGRAM_HANDLE}</bdi>
+          </a>
+        </div>
       </footer>
     </div>
   )

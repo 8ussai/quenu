@@ -6,8 +6,9 @@ import Features from '../components/Features.jsx'
 import Pricing from '../components/Pricing.jsx'
 import Faq from '../components/Faq.jsx'
 import JoinForm from '../components/JoinForm.jsx'
+import InstagramIcon from '../components/InstagramIcon.jsx'
 import { useLanguage } from '../i18n.jsx'
-import { fetchBusinesses, localName, logoFor } from '../config.js'
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, fetchBusinesses, localName, logoFor } from '../config.js'
 import { useTheme } from '../theme.jsx'
 import './Home.css'
 
@@ -222,7 +223,13 @@ function Home() {
             <div className="footer-bottom">
               <img src={logoFor(lang, theme === 'dark')} alt="quenu" />
               <span>{t('footer.rights', { year: YEAR })}</span>
-              <bdi>qu-enu.com</bdi>
+              <div className="footer-links">
+                <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label={t('footer.instagram')}>
+                  <InstagramIcon />
+                  <bdi>@{INSTAGRAM_HANDLE}</bdi>
+                </a>
+                <bdi>qu-enu.com</bdi>
+              </div>
             </div>
           </footer>
         </div>
