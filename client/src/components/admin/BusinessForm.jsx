@@ -3,7 +3,7 @@ import { adminFetch } from '../../adminApi.js'
 import { useLanguage } from '../../i18n.jsx'
 import { formatDate, formatPrice, localName, onlyPhone } from '../../config.js'
 import { DEFAULT_COLOR, menuThemeStyle, themeColor } from '../../menuTheme.js'
-import { SETUP_PRICE, billLines, countItems, packageForItems, packages } from '../../prices.js'
+import { SETUP_PRICE, billLines, countItems, hasService, packageForItems, packages } from '../../prices.js'
 import ImageUpload from './ImageUpload.jsx'
 import NameFields from './NameFields.jsx'
 import CategoriesEditor from './CategoriesEditor.jsx'
@@ -46,7 +46,7 @@ function emptyBusiness() {
     // a menu has categories (each with items) OR one plain list of items, never both
     categories: [],
     items: [newItem()],
-    billing: { package: 'small' },
+    billing: { package: 'small', photosAndPrices: true },
     contract: { startDate: todayInputDate(), years: 1 },
   }
 }
@@ -63,7 +63,7 @@ function toForm(business) {
     categories: business.categories || [],
     items: business.items || [],
     theme: themeColor(business.theme),
-    billing: { package: business.billing.package || 'small' },
+    billing: { package: business.billing.package || 'small', photosAndPrices: hasService(business) },
     contract: {
       startDate: toInputDate(business.contract.startDate),
       years: business.contract.years || yearsBetween(business.contract.startDate, business.contract.endDate),
@@ -343,13 +343,26 @@ function BusinessForm({ business, onSaved, onCancel }) {
                 <strong>{t(`package.${pack.id}`)}</strong>
                 <span className="muted">{t(`package.${pack.id}Items`)}</span>
                 <span className="package-price">{t('package.annual', { price: formatPrice(pack.annual, lang) })}</span>
-                <span className="muted">{t('package.installation', { price: formatPrice(pack.installation, lang) })}</span>
+                <span className="muted">{t('package.service', { price: formatPrice(pack.service, lang) })}</span>
                 {pack.id === fittingPackage.id && <span className="package-fits">{t('package.fits', { count: itemCount })}</span>}
                 {tooSmall && <span className="package-too-small">{t('package.tooSmall', { count: itemCount })}</span>}
               </label>
             )
           })}
         </div>
+        {/* Optional: left off the bill when the business brings its own photos and prices */}
+        <label className="optional-fee">
+          <input
+            type="checkbox"
+            checked={form.billing.photosAndPrices}
+            onChange={(e) => setNested('billing', 'photosAndPrices', e.target.checked)}
+          />
+          <span>
+            <strong>{t('form.service', { price: formatPrice(chosenPackage.service, lang) })}</strong>
+            <span className="muted">{t('form.serviceHint')}</span>
+          </span>
+        </label>
+
         <p className="muted">
           {t('form.setupPrice', { price: formatPrice(SETUP_PRICE, lang) })} · {t('form.billTotal', { total: formatPrice(billTotal, lang) })}
         </p>

@@ -90,6 +90,9 @@ function validateBusiness(body) {
         !Object.prototype.hasOwnProperty.call(MAX_ITEMS, billing.package)) {
         return "billing.package must be small, medium or large"
     }
+    if (billing.photosAndPrices !== undefined && typeof billing.photosAndPrices !== "boolean") {
+        return "billing.photosAndPrices must be true or false"
+    }
 
     const slug = typeof body.slug === "string" ? body.slug.trim().toLowerCase() : ""
     if (slug.length < 2 || slug.length > 50 || !SLUG_RE.test(slug)) {

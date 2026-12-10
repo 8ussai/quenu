@@ -18,7 +18,7 @@ function Bill({ business, lang }) {
   const packageName = t(`package.${businessPackage(business).id}`)
   const labels = {
     setup: t('doc.lineSetup'),
-    installation: t('doc.lineInstall', { package: packageName }),
+    service: t('doc.lineService', { package: packageName }),
     annual: t('doc.lineAnnual', { package: packageName }),
   }
   const lines = billLines(business)

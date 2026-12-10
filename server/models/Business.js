@@ -82,6 +82,10 @@ const businessSchema = new mongoose.Schema({
             type: String,
             enum: ['small', 'medium', 'large'],
             required: true
+        },
+        photosAndPrices: {
+            type: Boolean,
+            default: true
         }
     },
     contract: {

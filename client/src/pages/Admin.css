@@ -535,6 +535,38 @@ button.icon:hover {
   padding: 2px 10px;
 }
 
+/* the optional photography and price compilation fee */
+.business-form label.optional-fee {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-small);
+  background: var(--fill);
+  cursor: pointer;
+}
+
+.optional-fee input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: var(--green);
+  flex-shrink: 0;
+}
+
+.optional-fee > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.business-form .optional-fee .muted {
+  margin: 0;
+  font-weight: 400;
+}
+
 /* under the menu editor when the package is full */
 .limit-note {
   margin: 12px 0 0;

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { translate } from '../../translations.js'
 import { SITE_URL, formatDate, formatPrice, localName, logoFor } from '../../config.js'
-import { SETUP_PRICE, businessPackage } from '../../prices.js'
+import { SETUP_PRICE, businessPackage, hasService } from '../../prices.js'
 
 // ---------------------------------------------------------------
 // PLACEHOLDER WORDING: replace these terms with your real contract.
@@ -18,7 +18,10 @@ function contractTerms(b, menuUrl, lang) {
     return [
       `This contract runs for ${yearsText}, from ${date(b.contract.startDate)} to ${date(b.contract.endDate)}.`,
       `The first party sets up a digital menu for the second party at ${menuUrl}, with its own QR code.`,
-      `The second party pays a one-time setup fee of ${price(SETUP_PRICE)} and an installation fee of ${price(pack.installation)} for the "${translate('en', `package.${pack.id}`)}" package (${translate('en', `package.${pack.id}Items`)}).`,
+      `The second party pays a one-time menu setup fee of ${price(SETUP_PRICE)}, for the "${translate('en', `package.${pack.id}`)}" package (${translate('en', `package.${pack.id}Items`)}).`,
+      hasService(b)
+        ? `The first party takes the product photos and compiles the prices, for a one-time fee of ${price(pack.service)}.`
+        : 'The second party provides its own product photos and prices, so no photography or price compilation fee is charged.',
       `The second party pays an annual subscription of ${price(pack.annual)} for each year of the contract.`,
       'Any change to the menu (items, prices or photos) is made by the first party at the second party\'s request.',
       'The second party is responsible for the accuracy of the prices and information it sends, and for its right to use the logo and photos.',
@@ -30,7 +33,10 @@ function contractTerms(b, menuUrl, lang) {
   return [
     `مدة هذا العقد ${yearsText}، من ${date(b.contract.startDate)} إلى ${date(b.contract.endDate)}.`,
     `يلتزم الطرف الأول بتجهيز منيو رقمي للطرف الثاني على الرابط ${menuUrl}، مع رمز QR خاص فيه.`,
-    `يدفع الطرف الثاني رسوم إعداد ثابتة قيمتها ${price(SETUP_PRICE)}، ورسوم تركيب قيمتها ${price(pack.installation)} حسب "${translate('ar', `package.${pack.id}`)}" (${translate('ar', `package.${pack.id}Items`)}).`,
+    `يدفع الطرف الثاني رسوم إعداد المنيو قيمتها ${price(SETUP_PRICE)} تُدفع مرة واحدة، حسب "${translate('ar', `package.${pack.id}`)}" (${translate('ar', `package.${pack.id}Items`)}).`,
+    hasService(b)
+      ? `يلتزم الطرف الأول بتصوير المنتجات وتجميع الأسعار، مقابل رسوم قيمتها ${price(pack.service)} تُدفع مرة واحدة.`
+      : 'يقدّم الطرف الثاني صور المنتجات والأسعار بنفسه، فلا توجد رسوم تصوير أو تجميع أسعار.',
     `يدفع الطرف الثاني اشتراكاً سنوياً قيمته ${price(pack.annual)} عن كل سنة من مدة العقد.`,
     'أي تعديل على المنيو (الأصناف أو الأسعار أو الصور) بيتم عن طريق الطرف الأول بناءً على طلب الطرف الثاني.',
     'الطرف الثاني مسؤول عن صحة الأسعار والمعلومات اللي بيرسلها، وعن حقه باستخدام الشعار والصور.',

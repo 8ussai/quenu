@@ -85,7 +85,7 @@ The client reads only variables that start with `VITE_`. Restart `npm run dev` a
 |---|---|
 | `VITE_SITE_URL` | The public address, for example `https://qu-enu.com`. It goes into QR codes and contracts. If it's empty, the current address is used, which is `localhost` while developing. |
 | `VITE_SETUP_PRICE` | One-time setup and QR price (JOD) |
-| `VITE_SMALL_INSTALLATION`, `VITE_SMALL_ANNUAL` | Package 1 (up to 100 items) |
+| `VITE_SMALL_INSTALLATION`, `VITE_SMALL_ANNUAL` | Package 1 (up to 100 items): the optional photography and price compilation fee, and the annual subscription |
 | `VITE_MEDIUM_INSTALLATION`, `VITE_MEDIUM_ANNUAL` | Package 2 (up to 500 items) |
 | `VITE_LARGE_INSTALLATION`, `VITE_LARGE_ANNUAL` | Package 3 (no limit) |
 
@@ -93,9 +93,9 @@ Current prices:
 
 | | Package 1 (≤ 100 items) | Package 2 (≤ 500) | Package 3 (no limit) |
 |---|---|---|---|
-| Setup and QR code (once) | 80 JOD | 80 JOD | 80 JOD |
-| Installation (once) | 20 JOD | 35 JOD | 50 JOD |
-| Subscription (each year) | 50 JOD | 70 JOD | 100 JOD |
+| Menu setup fee and QR code (once) | 80 JOD | 80 JOD | 80 JOD |
+| Photography and price compilation (once, optional) | 20 JOD | 35 JOD | 50 JOD |
+| Annual subscription (each year) | 50 JOD | 70 JOD | 100 JOD |
 
 The item limits (100 and 500) are in two places, and both must match:
 - `packages` in `client/src/prices.js`

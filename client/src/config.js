@@ -8,10 +8,10 @@ export const SITE_URL = import.meta.env.VITE_SITE_URL || window.location.origin
 const CURRENCY = { ar: 'د.أ', en: 'JOD' }
 const LOCALE = { ar: 'ar-u-nu-latn', en: 'en-GB' }
 
-// 5 -> "5.00 د.أ" in Arabic, "JOD 5.00" in English
+// 5 -> "5.00 د.أ" in Arabic, "5.00 JOD" in English
 export function formatPrice(price, lang = 'ar') {
   const amount = Number(price).toFixed(2)
-  return lang === 'ar' ? `${amount} ${CURRENCY.ar}` : `${CURRENCY.en} ${amount}`
+  return `${amount} ${CURRENCY[lang]}`
 }
 
 export function formatDate(date, lang = 'ar', style = 'long') {
