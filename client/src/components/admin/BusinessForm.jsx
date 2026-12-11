@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { adminFetch } from '../../adminApi.js'
+import { adminFetch, uploadImage } from '../../adminApi.js'
 import { useLanguage } from '../../i18n.jsx'
 import { formatDate, formatPrice, localName, onlyPhone } from '../../config.js'
 import { DEFAULT_COLOR, menuThemeStyle, themeColor } from '../../menuTheme.js'
@@ -246,7 +246,7 @@ function BusinessForm({ business, onSaved, onCancel }) {
         <div className="form-row">
           <div>
             <span className="field-label">{t('form.logo')}</span>
-            <ImageUpload value={form.logo} onChange={(logo) => set('logo', logo)} canRemove={false} />
+            <ImageUpload value={form.logo} onChange={(logo) => set('logo', logo)} upload={uploadImage} canRemove={false} />
           </div>
 
           <div className="color-field">
@@ -327,11 +327,12 @@ function BusinessForm({ business, onSaved, onCancel }) {
           <CategoriesEditor
             categories={form.categories}
             onChange={(categories) => set('categories', categories)}
+            upload={uploadImage}
             canAddItems={canAddItems}
           />
         ) : (
           <div className="category-box">
-            <ItemsEditor items={form.items} onChange={(items) => set('items', items)} canAddItems={canAddItems} />
+            <ItemsEditor items={form.items} onChange={(items) => set('items', items)} upload={uploadImage} canAddItems={canAddItems} />
           </div>
         )}
         {!canAddItems && (

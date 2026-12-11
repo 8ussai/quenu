@@ -6,7 +6,8 @@ import { useLanguage } from '../../i18n.jsx'
 // A list of items with an "+ Item" button. Used inside each category,
 // and on its own for a menu without categories.
 // canAddItems: false when the menu has as many items as its package allows
-function ItemsEditor({ items, onChange, canAddItems = true }) {
+// upload: passed to ImageUpload for the item photos
+function ItemsEditor({ items, onChange, upload, canAddItems = true }) {
   const { t } = useLanguage()
 
   function updateItem(index, changes) {
@@ -21,7 +22,7 @@ function ItemsEditor({ items, onChange, canAddItems = true }) {
     <>
       {items.map((item, index) => (
         <div className="item-row" key={item._id || item._key}>
-          <ImageUpload small value={item.image} onChange={(image) => updateItem(index, { image })} />
+          <ImageUpload small value={item.image} onChange={(image) => updateItem(index, { image })} upload={upload} />
 
           <div className="item-fields">
             <div className="item-line">

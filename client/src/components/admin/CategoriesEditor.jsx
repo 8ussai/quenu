@@ -4,7 +4,7 @@ import { newCategory } from './menuParts.js'
 import { useLanguage } from '../../i18n.jsx'
 
 // canAddItems: false when the menu has as many items as its package allows
-function CategoriesEditor({ categories, onChange, canAddItems = true }) {
+function CategoriesEditor({ categories, onChange, upload, canAddItems = true }) {
   const { t } = useLanguage()
 
   function updateCategory(index, changes) {
@@ -43,6 +43,7 @@ function CategoriesEditor({ categories, onChange, canAddItems = true }) {
           <ItemsEditor
             items={category.items}
             onChange={(items) => updateCategory(ci, { items })}
+            upload={upload}
             canAddItems={canAddItems}
           />
         </div>
