@@ -3,7 +3,7 @@ import Sidebar from '../components/Sidebar.jsx'
 import LoginForm from '../components/admin/LoginForm.jsx'
 import RequestsTab from '../components/admin/RequestsTab.jsx'
 import BusinessesTab from '../components/admin/BusinessesTab.jsx'
-import { adminFetch, clearPassword, getPassword } from '../adminApi.js'
+import { adminFetch, clearEmail, getEmail, loginAdmin } from '../adminApi.js'
 import { useLanguage } from '../i18n.jsx'
 import './Admin.css'
 
@@ -11,7 +11,7 @@ const REQUESTS_PAGE = 100 // the most the server sends at once
 
 function Admin() {
   const { t } = useLanguage()
-  const [loggedIn, setLoggedIn] = useState(Boolean(getPassword()))
+  const [loggedIn, setLoggedIn] = useState(Boolean(getEmail()))
   const [section, setSection] = useState('requests')
   const [requests, setRequests] = useState([])
   const [requestsTotal, setRequestsTotal] = useState(0) // all requests on the server, not only the loaded ones
@@ -41,13 +41,15 @@ function Admin() {
   }
 
   function logout() {
-    clearPassword()
+    clearEmail()
     setLoggedIn(false)
   }
 
   if (!loggedIn) {
     return (
       <LoginForm
+        title={t('admin.title')}
+        onSubmit={loginAdmin}
         onLogin={() => {
           setLoading(true)
           setLoggedIn(true)

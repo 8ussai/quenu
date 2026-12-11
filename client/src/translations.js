@@ -93,8 +93,8 @@ export const translations = {
 
     // admin: login and layout
     'admin.title': 'لوحة التحكم',
-    'login.password': 'كلمة المرور',
-    'login.wrong': 'كلمة المرور غير صحيحة',
+    'login.email': 'البريد الإلكتروني',
+    'login.wrong': 'هذا البريد غير مسموح',
     'login.noServer': 'ما قدرنا نتصل بالسيرفر',
     'login.loading': 'جاري الدخول...',
     'login.submit': 'دخول',
@@ -348,8 +348,8 @@ export const translations = {
 
     // admin: login and layout
     'admin.title': 'Admin panel',
-    'login.password': 'Password',
-    'login.wrong': 'Wrong password',
+    'login.email': 'Email',
+    'login.wrong': 'This email isn\'t allowed',
     'login.noServer': 'Couldn\'t reach the server',
     'login.loading': 'Signing in...',
     'login.submit': 'Sign in',
