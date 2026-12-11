@@ -16,7 +16,8 @@ router.get("/", async (req, res) => {
 
     res.json(businesses);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error(err)
+    res.status(500).json({ message: "Server error" })
   }
 })
 
@@ -34,7 +35,8 @@ router.get("/:slug", async (req, res) => {
 
     res.json(business)
   } catch (err) {
-    res.status(500).json({ message: err.message })
+    console.error(err)
+    res.status(500).json({ message: "Server error" })
   }
 })
 

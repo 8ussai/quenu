@@ -57,6 +57,7 @@ router.post("/upload", ownerAuth, upload.single("image"), async (req, res) => {
         }
         return res.status(200).json({ message: "File uploaded successfully", path: "/uploads/" + req.file.filename })
     } catch (err) {
+        console.error(err)
         res.status(500).json({ message: "Server error" })
     }
 })
