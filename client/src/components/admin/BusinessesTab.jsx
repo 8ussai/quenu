@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { adminFetch } from '../../adminApi.js'
 import { useLanguage } from '../../i18n.jsx'
-import { formatDate, localName } from '../../config.js'
+import { SITE_URL, formatDate, localName } from '../../config.js'
 import { themeColor } from '../../menuTheme.js'
 import { businessPackage } from '../../prices.js'
 import BusinessForm from './BusinessForm.jsx'
@@ -23,6 +23,7 @@ function BusinessesTab({ businesses, setBusinesses, loading, error }) {
   const [actionError, setActionError] = useState('')
   const [qrBusiness, setQrBusiness] = useState(null) // the business whose QR card is open
   const [printing, setPrinting] = useState(null) // { business, type: 'bill' | 'contract' }
+  const [copiedId, setCopiedId] = useState(null) // the business whose owner link was just copied
 
   function openForm(value) {
     setEditing(value)
@@ -32,6 +33,19 @@ function BusinessesTab({ businesses, setBusinesses, loading, error }) {
   function handleSaved(saved, isNew) {
     setBusinesses(isNew ? [saved, ...businesses] : businesses.map((b) => (b._id === saved._id ? saved : b)))
     openForm(null)
+  }
+
+  // Copies the full owner page address, ready to send to the owner.
+  // If the browser blocks the clipboard, the address is shown so it can be copied by hand.
+  async function copyOwnerLink(business) {
+    const link = `${SITE_URL}/${business.slug}/owner`
+    try {
+      await navigator.clipboard.writeText(link)
+      setCopiedId(business._id)
+      setTimeout(() => setCopiedId((id) => (id === business._id ? null : id)), 2000)
+    } catch {
+      window.prompt(t('businesses.copyOwnerLink'), link)
+    }
   }
 
   async function deleteBusiness(business) {
@@ -83,8 +97,7 @@ function BusinessesTab({ businesses, setBusinesses, loading, error }) {
                 <h2>{localName(business.name, lang)}</h2>
                 <span className="muted">
                   {t(`type.${business.type}`)} · {business.owner.name} · {t(`package.${businessPackage(business).id}`)} ·{' '}
-                  <a href={`/${business.slug}`} target="_blank" rel="noreferrer"><bdi>/{business.slug}</bdi></a> ·{' '}
-                  <a href={`/${business.slug}/owner`} target="_blank" rel="noreferrer">{t('businesses.ownerPage')}</a>
+                  <a href={`/${business.slug}`} target="_blank" rel="noreferrer"><bdi>/{business.slug}</bdi></a>
                 </span>
               </div>
 
@@ -95,6 +108,9 @@ function BusinessesTab({ businesses, setBusinesses, loading, error }) {
 
               <div className="business-row-actions">
                 <button className="secondary" onClick={() => setQrBusiness(business)}>QR</button>
+                <button className="secondary" onClick={() => copyOwnerLink(business)}>
+                  {copiedId === business._id ? t('businesses.copied') : t('businesses.copyOwnerLink')}
+                </button>
                 <button className="secondary" onClick={() => setPrinting({ business, type: 'bill' })}>{t('businesses.bill')}</button>
                 <button className="secondary" onClick={() => setPrinting({ business, type: 'contract' })}>{t('businesses.contract')}</button>
                 <button className="secondary" onClick={() => openForm(business)}>{t('businesses.edit')}</button>
