@@ -25,7 +25,7 @@ const adminLimiter = rateLimit({
   requestWasSuccessful: (req, res) => res.statusCode !== 401,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { message: "Too many wrong password attempts, try again later" },
+  message: { message: "Too many wrong attempts, try again later" },
 });
 
 const requestsLimiter = rateLimit({
@@ -34,6 +34,16 @@ const requestsLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: "Too many requests, try again later" },
+});
+
+const ownerLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 10,
+  skipSuccessfulRequests: true,
+  requestWasSuccessful: (req, res) => res.statusCode !== 401,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many wrong attempts, try again later" },
 });
 
 app.use(helmet({
@@ -57,6 +67,7 @@ app.use('/uploads', express.static(uploadsDir, { maxAge: '365d', immutable: true
 app.use("/api/businesses", require("./routes/businesses"));
 app.use("/api/requests", requestsLimiter, require("./routes/requests"));
 app.use("/api/admin", adminLimiter, require("./routes/admin"));
+app.use("/api/owner/:slug", ownerLimiter, require("./routes/owner"))
 
 app.get('/api/health', (req, res) => {
   res.json({ ok: true });

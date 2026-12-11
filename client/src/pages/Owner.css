@@ -1,0 +1,50 @@
+/* Owner page (/:slug/owner). Most styles come from Admin.css. */
+
+.owner-title {
+  justify-content: flex-start;
+}
+
+.owner-title .muted {
+  margin: 4px 0 0;
+}
+
+.owner-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* Sidebar footer: "View my menu" above "Log out" */
+.owner-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.owner-view {
+  display: block;
+  text-align: center;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.owner-view:hover {
+  filter: brightness(0.97);
+}
+
+.form-actions {
+  align-items: center;
+}
+
+.owner-saved {
+  color: var(--green-text);
+  font-weight: 500;
+  font-size: 14px;
+}

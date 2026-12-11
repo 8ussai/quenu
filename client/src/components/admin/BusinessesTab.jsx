@@ -83,7 +83,8 @@ function BusinessesTab({ businesses, setBusinesses, loading, error }) {
                 <h2>{localName(business.name, lang)}</h2>
                 <span className="muted">
                   {t(`type.${business.type}`)} · {business.owner.name} · {t(`package.${businessPackage(business).id}`)} ·{' '}
-                  <a href={`/${business.slug}`} target="_blank" rel="noreferrer"><bdi>/{business.slug}</bdi></a>
+                  <a href={`/${business.slug}`} target="_blank" rel="noreferrer"><bdi>/{business.slug}</bdi></a> ·{' '}
+                  <a href={`/${business.slug}/owner`} target="_blank" rel="noreferrer">{t('businesses.ownerPage')}</a>
                 </span>
               </div>
 

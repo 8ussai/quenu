@@ -1,15 +1,16 @@
 import { useState } from 'react'
-import { savePassword } from '../../adminApi.js'
 import { useLanguage } from '../../i18n.jsx'
 import { logoFor } from '../../config.js'
 import LanguageSwitch from '../LanguageSwitch.jsx'
 import ThemeSwitch from '../ThemeSwitch.jsx'
 import { useTheme } from '../../theme.jsx'
 
-function LoginForm({ onLogin }) {
+// One email field. onSubmit(email) checks it with the server and returns
+// true (logged in), false (wrong email) or a message to show instead.
+function LoginForm({ title, onSubmit, onLogin }) {
   const { t, lang } = useLanguage()
   const { theme } = useTheme()
-  const [password, setPassword] = useState('')
+  const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -19,15 +20,11 @@ function LoginForm({ onLogin }) {
     setError('')
 
     try {
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        headers: { 'x-admin-password': password },
-      })
-      if (res.ok) {
-        savePassword(password)
+      const result = await onSubmit(email.trim())
+      if (result === true) {
         onLogin()
       } else {
-        setError(t('login.wrong'))
+        setError(typeof result === 'string' ? result : t('login.wrong'))
       }
     } catch {
       setError(t('login.noServer'))
@@ -42,15 +39,16 @@ function LoginForm({ onLogin }) {
 
       <form className="card login-form" onSubmit={handleSubmit}>
         <img src={logoFor(lang, theme === 'dark')} alt="quenu" className="login-logo" />
-        <h1>{t('admin.title')}</h1>
+        <h1>{title}</h1>
 
         <label>
-          {t('login.password')}
+          {t('login.email')}
           <input
-            type="password"
+            type="email"
             dir="ltr"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             autoFocus
             required
           />

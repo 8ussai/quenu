@@ -1,25 +1,36 @@
-// Calls to /api/admin with the saved password.
-// The password is kept in sessionStorage, so it is forgotten when the tab is closed.
+// Calls to /api/admin with the saved admin email.
+// The email is kept in sessionStorage, so it is forgotten when the tab is closed.
 
-const KEY = 'adminPassword'
+const KEY = 'adminEmail'
 
-export function getPassword() {
+export function getEmail() {
   return sessionStorage.getItem(KEY)
 }
 
-export function savePassword(password) {
-  sessionStorage.setItem(KEY, password)
+function saveEmail(email) {
+  sessionStorage.setItem(KEY, email)
 }
 
-export function clearPassword() {
+export function clearEmail() {
   sessionStorage.removeItem(KEY)
 }
 
+// Checks the email with the server and saves it if it is right.
+// Returns true or false; throws if the server can't be reached.
+export async function loginAdmin(email) {
+  const res = await fetch('/api/admin/login', {
+    method: 'POST',
+    headers: { 'x-admin-email': email },
+  })
+  if (res.ok) saveEmail(email)
+  return res.ok
+}
+
 // Reads the server's answer. Throws an error (with err.status) if the request failed.
-// On 401 the password is cleared and the page goes back to the login screen.
+// On 401 the email is cleared and the page goes back to the login screen.
 async function handleResponse(res) {
   if (res.status === 401) {
-    clearPassword()
+    clearEmail()
     window.location.reload()
   }
 
@@ -33,7 +44,7 @@ async function handleResponse(res) {
 }
 
 export async function adminFetch(path, options = {}) {
-  const headers = { 'x-admin-password': getPassword() }
+  const headers = { 'x-admin-email': getEmail() }
   if (options.body) headers['Content-Type'] = 'application/json'
 
   const res = await fetch(`/api/admin${path}`, {
@@ -51,7 +62,7 @@ export async function uploadImage(file) {
 
   const res = await fetch('/api/admin/upload', {
     method: 'POST',
-    headers: { 'x-admin-password': getPassword() },
+    headers: { 'x-admin-email': getEmail() },
     body: formData,
   })
   const data = await handleResponse(res)

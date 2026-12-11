@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
-import { uploadImage } from '../../adminApi.js'
 import { useLanguage } from '../../i18n.jsx'
 
 const MAX_SIZE = 2 * 1024 * 1024 // 2 MB, same as the server
 
 // value: the image path (or ''), onChange(path): called after upload or removal
-function ImageUpload({ value, onChange, canRemove = true, small = false }) {
+// upload(file): sends the file to the server and returns its path (admin or owner)
+function ImageUpload({ value, onChange, upload, canRemove = true, small = false }) {
   const { t } = useLanguage()
   const inputRef = useRef(null)
   const [uploading, setUploading] = useState(false)
@@ -24,7 +24,7 @@ function ImageUpload({ value, onChange, canRemove = true, small = false }) {
     setUploading(true)
     setError('')
     try {
-      const path = await uploadImage(file)
+      const path = await upload(file)
       onChange(path)
     } catch {
       setError(t('image.failed'))
