@@ -25,7 +25,7 @@ const adminLimiter = rateLimit({
   requestWasSuccessful: (req, res) => res.statusCode !== 401,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { message: "Too many wrong password attempts, try again later" },
+  message: { message: "Too many wrong attempts, try again later" },
 });
 
 const requestsLimiter = rateLimit({

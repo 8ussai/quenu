@@ -1,5 +1,7 @@
+const sameEmail = require("../utils/sameEmail");
+
 function adminAuth(req, res, next) {
-  if (req.headers["x-admin-password"] === process.env.ADMIN_PASSWORD) {
+  if (sameEmail(req.headers["x-admin-email"], process.env.ADMIN_EMAIL)) {
     next();
   } else {
     res.status(401).json({ message: 'Unauthorized' });

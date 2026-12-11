@@ -1,7 +1,6 @@
 const express = require("express")
 const path = require("path")
 const fs = require("fs")
-const crypto = require("crypto")
 const mongoose = require("mongoose")
 const adminAuth = require("../middleware/adminAuth")
 const upload = require("../middleware/upload")
@@ -53,16 +52,6 @@ async function deleteIfUnused(p) {
             throw err
         }
     }
-}
-
-function checkPassword(given) {
-    const expected = process.env.ADMIN_PASSWORD
-    if (!expected || typeof given !== "string") {
-        return false
-    }
-    const a = Buffer.from(given)
-    const b = Buffer.from(expected)
-    return a.length === b.length && crypto.timingSafeEqual(a, b)
 }
 
 function validId(req, res, next) {
@@ -150,12 +139,8 @@ function serverError(res, err) {
 
 const router = express.Router()
 
-router.post("/login", (req, res) => {
-    if (checkPassword(req.headers["x-admin-password"])) {
-        res.status(200).json({ message: "Login successful" })
-    } else {
-        res.status(401).json({ message: "Invalid credentials" })
-    }
+router.post("/login", adminAuth, (req, res) => {
+    res.status(200).json({ message: "Login successful" })
 })
 
 router.post("/upload", adminAuth, upload.single("image"), async (req, res) => {
