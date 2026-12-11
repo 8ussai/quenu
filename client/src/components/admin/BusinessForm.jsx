@@ -6,9 +6,8 @@ import { DEFAULT_COLOR, menuThemeStyle, themeColor } from '../../menuTheme.js'
 import { SETUP_PRICE, billLines, countItems, hasService, packageForItems, packages } from '../../prices.js'
 import ImageUpload from './ImageUpload.jsx'
 import NameFields from './NameFields.jsx'
-import CategoriesEditor from './CategoriesEditor.jsx'
-import ItemsEditor from './ItemsEditor.jsx'
-import { newCategory, newItem } from './menuParts.js'
+import MenuEditor from './MenuEditor.jsx'
+import { hasName, menuNameError, newItem } from './menuParts.js'
 
 // Quick picks from the brand palette; any other colour can be chosen too
 const presetColors = ['#0F5C45', '#F28C28', '#121614', '#5C6662', '#E3F0EB', '#F6F8F7']
@@ -84,22 +83,10 @@ function cleanInstagram(text) {
   return handle.toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 30)
 }
 
-// A name needs Arabic or English (or both)
-function hasName(name) {
-  return Boolean(name?.ar?.trim() || name?.en?.trim())
-}
-
 // The first missing name in the form as an error message, or '' if all names are there
 function missingNameError(form, t, lang) {
   if (!hasName(form.name)) return t('form.errorName')
-  if (form.items.some((item) => !hasName(item.name))) return t('form.errorListItemName')
-  for (const [index, category] of form.categories.entries()) {
-    if (!hasName(category.name)) return t('form.errorCategoryName', { number: index + 1 })
-    if (category.items.some((item) => !hasName(item.name))) {
-      return t('form.errorItemName', { category: localName(category.name, lang) })
-    }
-  }
-  return ''
+  return menuNameError(form, t, lang)
 }
 
 function BusinessForm({ business, onSaved, onCancel }) {
@@ -127,21 +114,6 @@ function BusinessForm({ business, onSaved, onCancel }) {
   const canAddItems = maxItems === null || itemCount < maxItems
   const tooManyItems = maxItems !== null && itemCount > maxItems
   const packageName = t(`package.${chosenPackage.id}`)
-
-  // The menu is split into categories when it has at least one
-  const hasCategories = form.categories.length > 0
-
-  // One list -> categories: the items go into a first category, which then needs a name
-  function switchToCategories() {
-    const first = { ...newCategory(), items: form.items.length > 0 ? form.items : [newItem()] }
-    setForm({ ...form, categories: [first], items: [] })
-  }
-
-  // Categories -> one list: all items are kept in order, the category names are dropped
-  function switchToOneList() {
-    if (!window.confirm(t('menu.confirmOneList'))) return
-    setForm({ ...form, categories: [], items: form.categories.flatMap((c) => c.items) })
-  }
 
   // shows an error at the top of the form
   function showError(message) {
@@ -314,27 +286,12 @@ function BusinessForm({ business, onSaved, onCancel }) {
               : t('form.itemCountOf', { count: itemCount, max: maxItems })}
           </span>
         </h2>
-        <div className="segmented menu-kind" role="group" aria-label={t('form.menu')}>
-          <button type="button" className={hasCategories ? '' : 'active'} onClick={() => hasCategories && switchToOneList()}>
-            {t('menu.oneList')}
-          </button>
-          <button type="button" className={hasCategories ? 'active' : ''} onClick={() => !hasCategories && switchToCategories()}>
-            {t('menu.withCategories')}
-          </button>
-        </div>
-
-        {hasCategories ? (
-          <CategoriesEditor
-            categories={form.categories}
-            onChange={(categories) => set('categories', categories)}
-            upload={uploadImage}
-            canAddItems={canAddItems}
-          />
-        ) : (
-          <div className="category-box">
-            <ItemsEditor items={form.items} onChange={(items) => set('items', items)} upload={uploadImage} canAddItems={canAddItems} />
-          </div>
-        )}
+        <MenuEditor
+          menu={{ categories: form.categories, items: form.items }}
+          onChange={(menu) => setForm({ ...form, ...menu })}
+          upload={uploadImage}
+          canAddItems={canAddItems}
+        />
         {!canAddItems && (
           <p className={tooManyItems ? 'error limit-note' : 'muted limit-note'}>
             {tooManyItems

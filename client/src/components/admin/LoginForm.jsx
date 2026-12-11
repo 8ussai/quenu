@@ -5,7 +5,8 @@ import LanguageSwitch from '../LanguageSwitch.jsx'
 import ThemeSwitch from '../ThemeSwitch.jsx'
 import { useTheme } from '../../theme.jsx'
 
-// One email field. onSubmit(email) checks it with the server and returns true or false.
+// One email field. onSubmit(email) checks it with the server and returns
+// true (logged in), false (wrong email) or a message to show instead.
 function LoginForm({ title, onSubmit, onLogin }) {
   const { t, lang } = useLanguage()
   const { theme } = useTheme()
@@ -19,10 +20,11 @@ function LoginForm({ title, onSubmit, onLogin }) {
     setError('')
 
     try {
-      if (await onSubmit(email.trim())) {
+      const result = await onSubmit(email.trim())
+      if (result === true) {
         onLogin()
       } else {
-        setError(t('login.wrong'))
+        setError(typeof result === 'string' ? result : t('login.wrong'))
       }
     } catch {
       setError(t('login.noServer'))
