@@ -8,7 +8,7 @@ import { SETUP_PRICE, businessPackage, hasService } from '../../prices.js'
 // PLACEHOLDER WORDING: replace these terms with your real contract.
 // Each term is one numbered paragraph, in Arabic and in English.
 // ---------------------------------------------------------------
-function contractTerms(b, menuUrl, lang) {
+function contractTerms(b, menuUrl, ownerUrl, lang) {
   const date = (d) => formatDate(d, lang)
   const price = (p) => formatPrice(p, lang)
   const pack = businessPackage(b)
@@ -24,7 +24,7 @@ function contractTerms(b, menuUrl, lang) {
         ? `The first party takes the product photos and compiles the prices, for a one-time fee of ${price(pack.service)}.`
         : 'The second party provides its own product photos and prices, so no photography or price compilation fee is charged.',
       `The second party pays an annual subscription of ${price(pack.annual)} for each year of the contract.`,
-      'Any change to the menu (items, prices or photos) is made by the first party at the second party\'s request.',
+      `The second party can change its menu itself (categories, items, prices and photos) at ${ownerUrl}, by signing in with the email ${b.owner.email}. Any other change (logo, colour, link or package) is made by the first party at the second party's request.`,
       'The second party is responsible for the accuracy of the prices and information it sends, and for its right to use the logo and photos.',
       `The menu stays online until ${date(b.expiresAt)}. If the subscription is not renewed, it is taken offline after that date.`,
       'Either party may end the contract with 30 days\' written notice. Fees already paid for the current period are not refunded.',
@@ -39,7 +39,7 @@ function contractTerms(b, menuUrl, lang) {
       ? `يلتزم الطرف الأول بتصوير المنتجات وتجميع الأسعار، مقابل رسوم قيمتها ${price(pack.service)} تُدفع مرة واحدة.`
       : 'يقدّم الطرف الثاني صور المنتجات والأسعار بنفسه، فلا توجد رسوم تصوير أو تجميع أسعار.',
     `يدفع الطرف الثاني اشتراكاً سنوياً قيمته ${price(pack.annual)} عن كل سنة من مدة العقد.`,
-    'أي تعديل على المنيو (الأصناف أو الأسعار أو الصور) بيتم عن طريق الطرف الأول بناءً على طلب الطرف الثاني.',
+    `يقدر الطرف الثاني يعدّل المنيو بنفسه (الأقسام والأصناف والأسعار والصور) على الرابط ${ownerUrl}، بتسجيل الدخول بالبريد ${b.owner.email}. أي تعديل ثاني (الشعار أو اللون أو الرابط أو الباقة) بيتم عن طريق الطرف الأول بناءً على طلب الطرف الثاني.`,
     'الطرف الثاني مسؤول عن صحة الأسعار والمعلومات اللي بيرسلها، وعن حقه باستخدام الشعار والصور.',
     `بيبقى المنيو ظاهر لغاية ${date(b.expiresAt)}، وإذا ما تجدد الاشتراك بيتوقف عرضه بعد هذا التاريخ.`,
     'لأي طرف إنهاء العقد بإشعار مكتوب قبل 30 يوم، ولا تسترد الرسوم المدفوعة عن المدة الحالية.',
@@ -51,7 +51,7 @@ function Contract({ business, lang }) {
   const [today] = useState(() => new Date())
   const t = (key, values) => translate(lang, key, values)
   const menuUrl = `${SITE_URL.replace(/^https?:\/\//, '')}/${business.slug}`
-  const terms = contractTerms(business, menuUrl, lang)
+  const terms = contractTerms(business, menuUrl, `${menuUrl}/owner`, lang)
   const dots = '............................'
 
   return (
