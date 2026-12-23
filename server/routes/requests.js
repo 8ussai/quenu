@@ -1,49 +1,44 @@
-const express = require("express")
-const Request = require("../models/Request")
+const express = require('express')
+const Request = require('../models/Request')
+const { BUSINESS_TYPES } = require('../constants')
+const { badRequest } = require('../utils/httpError')
 
-const router = express.Router();
+const NAME_MAX = 100
+const PHONE_MAX = 30
+const EMAIL_MAX = 100
+const MESSAGE_MAX = 1000
 
-function text(value, max) {
-  if (typeof value !== "string") {
+// The trimmed text, or null when it is missing, empty or longer than max
+function requiredText(value, max) {
+  if (typeof value !== 'string') {
     return null
   }
-  value = value.trim()
-  if (!value || value.length > max) {
-    return null
-  }
-  return value
+  const text = value.trim()
+  return text && text.length <= max ? text : null
 }
 
-router.post("/", async (req, res) => {
-  try {
-    const body = req.body || {}
+// The join form on the home page
+const router = express.Router()
 
-    const businessName = text(body.businessName, 100)
-    const ownerName = text(body.ownerName, 100)
-    const phone = text(body.phone, 30)
-    const email = text(body.email, 100)
-    const type = ["restaurant", "market"].includes(body.type) ? body.type : null
-    const message = typeof body.message === "string" ? body.message.trim() : ""
+router.post('/', async (req, res) => {
+  const body = req.body || {}
 
-    if (!businessName || !ownerName || !phone || !email || !type) {
-      return res.status(400).json({
-        message: "businessName, ownerName, phone, email and type are required",
-      })
-    }
-    
-    if (message.length > 1000) {
-      return res.status(400).json({ message: "The message can be at most 1000 characters" })
-    }
+  const businessName = requiredText(body.businessName, NAME_MAX)
+  const ownerName = requiredText(body.ownerName, NAME_MAX)
+  const phone = requiredText(body.phone, PHONE_MAX)
+  const email = requiredText(body.email, EMAIL_MAX)
+  const type = BUSINESS_TYPES.includes(body.type) ? body.type : null
+  const message = typeof body.message === 'string' ? body.message.trim() : ''
 
-    const request = await Request.create({ businessName, ownerName, phone, email, type, message })
-    res.status(201).json(request)
-  } catch (err) {
-    if (err.name === "ValidationError") {
-      return res.status(400).json({ message: "Invalid data" })
-    }
-    console.error(err)
-    res.status(500).json({ message: "Server error" })
+  if (!businessName || !ownerName || !phone || !email || !type) {
+    throw badRequest('REQUIRED_FIELDS', 'businessName, ownerName, phone, email and type are required')
   }
+  if (message.length > MESSAGE_MAX) {
+    throw badRequest('MESSAGE_TOO_LONG', `The message can be at most ${MESSAGE_MAX} characters`)
+  }
+
+  const request = await Request.create({ businessName, ownerName, phone, email, type, message })
+  res.status(201).json(request)
 })
 
 module.exports = router

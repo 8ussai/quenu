@@ -1,29 +1,40 @@
-const path = require("path")
-const multer = require("multer")
+const crypto = require('crypto')
+const path = require('path')
+const multer = require('multer')
+const { MAX_UPLOAD_BYTES } = require('../constants')
+const { UPLOADS_DIR } = require('../utils/menu')
+const { badRequest } = require('../utils/httpError')
 
-const ALLOWED = [".png", ".jpg", ".jpeg", ".webp", ".gif"]
+const ALLOWED_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.gif']
+
+function extensionOf(file) {
+  return path.extname(file.originalname).toLowerCase()
+}
 
 const storage = multer.diskStorage({
-  destination: path.join(__dirname, "../uploads"),
+  destination: UPLOADS_DIR,
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase()
-    cb(null, Date.now() + "-" + Math.round(Math.random() * 1e9) + ext)
+    cb(null, `${Date.now()}-${crypto.randomInt(1e9)}${extensionOf(file)}`)
   },
 })
 
-const fileFilter = (req, file, cb) => {
-  const ext = path.extname(file.originalname).toLowerCase()
-  if (ALLOWED.includes(ext) && file.mimetype.startsWith("image/")) {
-    cb(null, true)
-  } else {
-    cb(null, false)
-  }
+// Files that aren't images are skipped, so req.file stays empty
+function fileFilter(req, file, cb) {
+  const isImage = ALLOWED_EXTENSIONS.includes(extensionOf(file)) && file.mimetype.startsWith('image/')
+  cb(null, isImage)
 }
 
-const upload = multer({
-  storage,
-  fileFilter,
-  limits: { fileSize: 2 * 1024 * 1024 }, // 2 MB
-})
+const upload = multer({ storage, fileFilter, limits: { fileSize: MAX_UPLOAD_BYTES } })
 
-module.exports = upload
+// Route handler that answers with the saved image's path, like "/uploads/123-logo.png"
+function sendUploadedPath(req, res) {
+  if (!req.file) {
+    throw badRequest('NO_FILE', 'No file uploaded or file type not allowed')
+  }
+  res.json({ message: 'File uploaded successfully', path: `/uploads/${req.file.filename}` })
+}
+
+// Saves the "image" field of a form upload, then sends its path
+const uploadImage = [upload.single('image'), sendUploadedPath]
+
+module.exports = { uploadImage }
