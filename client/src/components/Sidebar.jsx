@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n.jsx'
-import { logoFor } from '../config.js'
+import { logoFor } from '../assets.js'
 import LanguageSwitch from './LanguageSwitch.jsx'
 import ThemeSwitch from './ThemeSwitch.jsx'
 import { useTheme } from '../theme.jsx'

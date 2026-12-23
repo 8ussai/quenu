@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useLanguage } from '../../i18n.jsx'
-import { logoFor } from '../../config.js'
+import { logoFor } from '../../assets.js'
 import LanguageSwitch from '../LanguageSwitch.jsx'
 import ThemeSwitch from '../ThemeSwitch.jsx'
 import { useTheme } from '../../theme.jsx'
 
-// One email field. onSubmit(email) checks it with the server and returns
-// true (logged in), false (wrong email) or a message to show instead.
-function LoginForm({ title, onSubmit, onLogin }) {
+// One email field. onSubmit(email) checks it with the server and returns { ok, expired }
+// (like apiClient's login). expiredText is shown when the subscription has ended.
+function LoginForm({ title, onSubmit, onLogin, expiredText }) {
   const { t, lang } = useLanguage()
   const { theme } = useTheme()
   const [email, setEmail] = useState('')
@@ -20,11 +20,11 @@ function LoginForm({ title, onSubmit, onLogin }) {
     setError('')
 
     try {
-      const result = await onSubmit(email.trim())
-      if (result === true) {
+      const { ok, expired } = await onSubmit(email.trim())
+      if (ok) {
         onLogin()
       } else {
-        setError(typeof result === 'string' ? result : t('login.wrong'))
+        setError(expired && expiredText ? expiredText : t('login.wrong'))
       }
     } catch {
       setError(t('login.noServer'))

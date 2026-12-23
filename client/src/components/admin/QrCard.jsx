@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { drawQrCard } from './drawQrCard.js'
-import { SITE_URL, localName } from '../../config.js'
+import { SITE_URL } from '../../config.js'
+import { localName } from '../../format.js'
+import { useEscapeKey } from '../../hooks.js'
 import { useLanguage } from '../../i18n.jsx'
 
 function QrCard({ business, onClose }) {
@@ -17,14 +19,7 @@ function QrCard({ business, onClose }) {
       .catch(() => setStatus('error'))
   }, [business, name, menuUrl, scanText])
 
-  // close with the Escape key
-  useEffect(() => {
-    function handleKey(e) {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', handleKey)
-    return () => window.removeEventListener('keydown', handleKey)
-  }, [onClose])
+  useEscapeKey(onClose)
 
   function download() {
     const link = document.createElement('a')

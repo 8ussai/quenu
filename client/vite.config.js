@@ -9,4 +9,7 @@ export default defineConfig({
       '/uploads': 'http://localhost:5000',
     },
   },
+  test: {
+    environment: 'jsdom',
+  },
 })

@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import QRCode from 'qrcode'
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SITE_URL, formatPrice, localName, logoFor, symbolFor } from '../config.js'
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SITE_URL } from '../config.js'
+import { logoFor } from '../assets.js'
+import { formatPrice, localName } from '../format.js'
+import { useBusiness, useDocumentTitle } from '../hooks.js'
 import { menuThemeStyle } from '../menuTheme.js'
 import { useLanguage } from '../i18n.jsx'
 import { useTheme } from '../theme.jsx'
 import LanguageSwitch from '../components/LanguageSwitch.jsx'
 import ThemeSwitch from '../components/ThemeSwitch.jsx'
+import MenuMessage from '../components/MenuMessage.jsx'
 import MenuNotFound from '../components/MenuNotFound.jsx'
 import InstagramIcon from '../components/InstagramIcon.jsx'
 import './BusinessMenu.css'
 
-const messageKeys = {
-  expired: ['menu.expiredTitle', 'menu.expiredText'],
-  error: ['menu.errorTitle', 'menu.errorText'],
-}
+const QR_SIZE = 320 // pixels
 
 // Scrolls to a category without changing the address
 function scrollToCategory(index) {
@@ -46,7 +47,7 @@ function MenuQr({ slug, text }) {
   const [image, setImage] = useState(null)
 
   useEffect(() => {
-    QRCode.toDataURL(`${SITE_URL}/${slug}`, { margin: 1, width: 320 })
+    QRCode.toDataURL(`${SITE_URL}/${slug}`, { margin: 1, width: QR_SIZE })
       .then(setImage)
       .catch(() => setImage(null))
   }, [slug])
@@ -65,48 +66,16 @@ function BusinessMenu() {
   const { slug } = useParams()
   const { t, lang } = useLanguage()
   const { theme } = useTheme()
-  const [business, setBusiness] = useState(null)
-  const [status, setStatus] = useState('loading') // loading | ready | notFound | expired | error
-
-  useEffect(() => {
-    fetch(`/api/businesses/${slug}`)
-      .then(async (res) => {
-        if (res.status === 404) return setStatus('notFound')
-        if (res.status === 410) return setStatus('expired')
-        if (!res.ok) return setStatus('error')
-
-        const data = await res.json()
-        setBusiness(data)
-        setStatus('ready')
-      })
-      .catch(() => setStatus('error'))
-  }, [slug])
+  const { business, status } = useBusiness(slug)
+  const name = business ? localName(business.name, lang) : ''
 
   // the tab title follows the chosen language
-  useEffect(() => {
-    if (business) document.title = `${localName(business.name, lang)} · quenu`
-  }, [business, lang])
+  useDocumentTitle(name)
 
-  if (status === 'loading') {
-    return <div className="menu-message"><p>{t('loading')}</p></div>
-  }
-
-  if (status === 'notFound') {
-    return <MenuNotFound slug={slug} />
-  }
-
-  if (status !== 'ready') {
-    const [title, text] = messageKeys[status]
-    return (
-      <div className="menu-message">
-        <div className="menu-corner corner-switches"><LanguageSwitch /><ThemeSwitch /></div>
-        <img src={symbolFor(theme === 'dark')} alt="" className="menu-message-icon" />
-        <h1>{t(title)}</h1>
-        <p>{t(text)}</p>
-        <Link to="/home">{t('menu.home')}</Link>
-      </div>
-    )
-  }
+  if (status === 'loading') return <MenuMessage />
+  if (status === 'notFound') return <MenuNotFound slug={slug} />
+  if (status === 'expired') return <MenuMessage title={t('menu.expiredTitle')} text={t('menu.expiredText')} />
+  if (status === 'error') return <MenuMessage title={t('menu.errorTitle')} text={t('menu.errorText')} />
 
   const categories = business.categories || []
   const items = business.items || [] // a menu without categories has its items here
@@ -115,8 +84,8 @@ function BusinessMenu() {
     <div className="menu" style={menuThemeStyle(business.theme)}>
       <header className="menu-header">
         <div className="menu-corner corner-switches"><LanguageSwitch /><ThemeSwitch /></div>
-        <img src={business.logo} alt={localName(business.name, lang)} className="menu-logo" />
-        <h1>{localName(business.name, lang)}</h1>
+        <img src={business.logo} alt={name} className="menu-logo" />
+        <h1>{name}</h1>
       </header>
 
       {categories.length > 1 && (
@@ -156,7 +125,7 @@ function BusinessMenu() {
             href={`https://www.instagram.com/${business.instagram}/`}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={t('menu.instagram', { name: localName(business.name, lang) })}
+            aria-label={t('menu.instagram', { name })}
           >
             <InstagramIcon />
             <bdi>@{business.instagram}</bdi>

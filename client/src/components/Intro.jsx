@@ -1,6 +1,6 @@
 import { useLanguage } from '../i18n.jsx'
 import { useTheme } from '../theme.jsx'
-import { symbolFor } from '../config.js'
+import { symbolFor } from '../assets.js'
 
 function Intro({ restaurantsCount, marketsCount, onJoin, onPrices }) {
   const { t } = useLanguage()

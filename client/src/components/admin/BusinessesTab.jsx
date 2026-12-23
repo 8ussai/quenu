@@ -1,19 +1,20 @@
 import { useState } from 'react'
-import { adminFetch } from '../../adminApi.js'
+import { adminApi } from '../../adminApi.js'
 import { useLanguage } from '../../i18n.jsx'
-import { SITE_URL, formatDate, localName } from '../../config.js'
+import { DAY_MS, SITE_URL } from '../../config.js'
+import { formatDate, localName } from '../../format.js'
 import { themeColor } from '../../menuTheme.js'
 import { businessPackage } from '../../prices.js'
 import BusinessForm from './BusinessForm.jsx'
 import QrCard from './QrCard.jsx'
 import PrintDocument from './PrintDocument.jsx'
 
-const DAY = 24 * 60 * 60 * 1000
+const EXPIRES_SOON_DAYS = 30
 
 function expiryStatus(expiresAt, t) {
-  const daysLeft = (new Date(expiresAt) - new Date()) / DAY
+  const daysLeft = (new Date(expiresAt) - new Date()) / DAY_MS
   if (daysLeft <= 0) return { className: 'expired', label: t('status.expired') }
-  if (daysLeft <= 30) return { className: 'soon', label: t('status.soon', { days: Math.ceil(daysLeft) }) }
+  if (daysLeft <= EXPIRES_SOON_DAYS) return { className: 'soon', label: t('status.soon', { days: Math.ceil(daysLeft) }) }
   return { className: 'active', label: t('status.active') }
 }
 
@@ -51,7 +52,7 @@ function BusinessesTab({ businesses, setBusinesses, loading, error }) {
   async function deleteBusiness(business) {
     if (!window.confirm(t('businesses.confirmDelete', { name: localName(business.name, lang) }))) return
     try {
-      await adminFetch(`/businesses/${business._id}`, { method: 'DELETE' })
+      await adminApi.request(`/businesses/${business._id}`, { method: 'DELETE' })
       setBusinesses(businesses.filter((b) => b._id !== business._id))
       setActionError('')
     } catch (err) {

@@ -1,4 +1,4 @@
-import { localName } from '../../config.js'
+import { localName } from '../../format.js'
 
 // Empty categories and items for the menu editor.
 // New ones get a temporary _key so React can track them before they have an _id.
@@ -13,6 +13,11 @@ export function newItem() {
 
 export function newCategory() {
   return { _key: newKey(), name: { ar: '', en: '' }, items: [newItem()] }
+}
+
+// A deep copy without the _key fields, ready to send to the server
+export function withoutReactKeys(value) {
+  return JSON.parse(JSON.stringify(value, (key, field) => (key === '_key' ? undefined : field)))
 }
 
 // A name needs Arabic or English (or both)

@@ -1,5 +1,5 @@
 import { useLanguage } from '../i18n.jsx'
-import { formatPrice } from '../config.js'
+import { formatPrice } from '../format.js'
 import { SETUP_PRICE, packages } from '../prices.js'
 
 // The three packages, with the fixed prices from client/.env.
