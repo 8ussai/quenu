@@ -1,21 +1,24 @@
-const crypto = require("crypto")
+const crypto = require('crypto')
 
-function sameEmail(given,expected){
-    if (typeof given !== "string" || typeof expected !== "string" || !expected) {
-        return false
-    }
+function normalizeEmail(email) {
+  return email.trim().toLowerCase()
+}
 
-    given = given.trim().toLowerCase()
-    expected = expected.trim().toLowerCase()
-    
-    const a = Buffer.from(given)
-    const b = Buffer.from(expected)
+// True when the given email matches the expected one (case and spaces ignored).
+// Compares in constant time, so the answer time doesn't hint at how much matched.
+function sameEmail(given, expected) {
+  if (typeof given !== 'string' || typeof expected !== 'string' || !expected) {
+    return false
+  }
 
-    if (a.length !== b.length) {
-        return false
-    }
+  const givenBytes = Buffer.from(normalizeEmail(given))
+  const expectedBytes = Buffer.from(normalizeEmail(expected))
 
-    return crypto.timingSafeEqual(a, b)
+  if (givenBytes.length !== expectedBytes.length) {
+    return false
+  }
+
+  return crypto.timingSafeEqual(givenBytes, expectedBytes)
 }
 
 module.exports = sameEmail

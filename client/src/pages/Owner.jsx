@@ -1,43 +1,44 @@
-import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { useParams } from 'react-router-dom'
 import Sidebar from '../components/Sidebar.jsx'
 import LoginForm from '../components/admin/LoginForm.jsx'
 import MenuEditor from '../components/admin/MenuEditor.jsx'
+import { ItemCount, LimitNote } from '../components/admin/MenuLimit.jsx'
+import MenuMessage from '../components/MenuMessage.jsx'
 import MenuNotFound from '../components/MenuNotFound.jsx'
-import LanguageSwitch from '../components/LanguageSwitch.jsx'
-import ThemeSwitch from '../components/ThemeSwitch.jsx'
-import { menuNameError } from '../components/admin/menuParts.js'
-import { clearOwnerEmail, getOwnerEmail, loginOwner, ownerFetch, uploadOwnerImage } from '../ownerApi.js'
-import { countItems, packages } from '../prices.js'
-import { localName, symbolFor } from '../config.js'
+import { menuNameError, withoutReactKeys } from '../components/admin/menuParts.js'
+import { localName } from '../format.js'
+import { useBusiness, useDocumentTitle } from '../hooks.js'
 import { useLanguage } from '../i18n.jsx'
-import { useTheme } from '../theme.jsx'
+import { ownerApi } from '../ownerApi.js'
+import { countItems, packageById, packageLimit } from '../prices.js'
 import './Admin.css'
 import './BusinessMenu.css'
 import './Owner.css'
 
-// A full-page message, like the menu page's "expired" one
-function OwnerMessage({ title, text }) {
-  const { t } = useLanguage()
-  const { theme } = useTheme()
-  return (
-    <div className="menu-message">
-      <div className="menu-corner corner-switches"><LanguageSwitch /><ThemeSwitch /></div>
-      <img src={symbolFor(theme === 'dark')} alt="" className="menu-message-icon" />
-      <h1>{title}</h1>
-      <p>{text}</p>
-      <Link to="/home">{t('menu.home')}</Link>
-    </div>
-  )
+function menuFrom(data) {
+  return { categories: data.categories || [], items: data.items || [] }
 }
 
-// /:slug/owner: the business owner logs in with their email and edits their own menu.
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+// Asks the browser to warn before leaving the page while active is true
+function useLeaveWarning(active) {
+  useEffect(() => {
+    if (!active) return
+    const warn = (e) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [active])
+}
+
+// The menu editor once the owner is logged in.
 // Only the categories and items can be changed here; the rest stays with the admin.
-function Owner() {
-  const { slug } = useParams()
+// onStop('expired' | 'error'): the page can't go on and shows a message instead
+function OwnerMenuForm({ api, business, onStop, onChangedChange }) {
   const { t, lang } = useLanguage()
-  const [business, setBusiness] = useState(null) // the public info: name and logo
-  const [status, setStatus] = useState('loading') // loading | login | ready | notFound | expired | error
   const [menu, setMenu] = useState(null) // { categories, items }
   const [packageId, setPackageId] = useState('small')
   const [changed, setChanged] = useState(false) // true when there are unsaved changes
@@ -45,124 +46,141 @@ function Owner() {
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
 
-  // First the public info, so the login page can show the business name
   useEffect(() => {
-    fetch(`/api/businesses/${encodeURIComponent(slug)}`)
-      .then(async (res) => {
-        if (res.status === 404) return setStatus('notFound')
-        if (res.status === 410) return setStatus('expired')
-        if (!res.ok) return setStatus('error')
-        setBusiness(await res.json())
-        setStatus(getOwnerEmail(slug) ? 'ready' : 'login')
-      })
-      .catch(() => setStatus('error'))
-  }, [slug])
-
-  // Once logged in, the menu itself
-  useEffect(() => {
-    if (status !== 'ready' || menu) return
-    ownerFetch(slug, '/menu')
+    api.request('/menu')
       .then((data) => {
-        setMenu({ categories: data.categories || [], items: data.items || [] })
+        setMenu(menuFrom(data))
         setPackageId(data.package)
       })
-      .catch((err) => setStatus(err.status === 403 ? 'expired' : 'error'))
-  }, [status, menu, slug])
+      .catch((err) => onStop(err.code === 'EXPIRED' ? 'expired' : 'error'))
+  }, [api, onStop])
 
-  // the tab title follows the chosen language
-  useEffect(() => {
-    if (business) document.title = `${t('owner.title', { name: localName(business.name, lang) })} · quenu`
-  }, [business, lang, t])
-
-  // ask before leaving the page with unsaved changes
-  useEffect(() => {
-    if (!changed) return
-    const warn = (e) => e.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [changed])
-
-  if (status === 'loading') {
-    return <div className="menu-message"><p>{t('loading')}</p></div>
-  }
-  if (status === 'notFound') {
-    return <MenuNotFound slug={slug} />
-  }
-  if (status === 'expired') {
-    return <OwnerMessage title={t('menu.expiredTitle')} text={t('owner.expired')} />
-  }
-  if (status === 'error') {
-    return <OwnerMessage title={t('menu.errorTitle')} text={t('menu.errorText')} />
+  function markChanged(value) {
+    setChanged(value)
+    onChangedChange(value)
   }
 
-  const name = localName(business.name, lang)
+  if (!menu) {
+    return <p className="muted">{t('loading')}</p>
+  }
 
-  if (status === 'login') {
+  const itemCount = countItems(menu)
+  const maxItems = packageById(packageId)?.maxItems ?? null
+  const { canAddItems, tooManyItems } = packageLimit(itemCount, maxItems)
+  const tooManyText = t('owner.errorTooMany', { count: itemCount, max: maxItems })
+
+  function changeMenu(newMenu) {
+    setMenu(newMenu)
+    markChanged(true)
+    setSaved(false)
+  }
+
+  // The first problem the owner must fix before saving, or '' when there is none
+  function menuError() {
+    const nameError = menuNameError(menu, t, lang)
+    if (nameError) return nameError
+    if (itemCount === 0) return t('form.errorNoItems')
+    if (tooManyItems) return tooManyText
+    return ''
+  }
+
+  function showError(message) {
+    setError(message)
+    scrollToTop()
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setError('')
+    setSaved(false)
+    const problem = menuError()
+    if (problem) return showError(problem)
+
+    setSaving(true)
+    try {
+      const data = await api.request('/menu', { method: 'PUT', body: withoutReactKeys(menu) })
+      setMenu(menuFrom(data))
+      markChanged(false)
+      setSaved(true)
+    } catch (err) {
+      if (err.code === 'EXPIRED') onStop('expired')
+      else if (err.code === 'TOO_MANY_ITEMS') showError(tooManyText)
+      else showError(t('form.errorSave', { message: err.message }))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form className="business-form" onSubmit={handleSubmit}>
+      <div className="form-title owner-title">
+        <img src={business.logo} alt="" className="owner-logo" />
+        <div>
+          <h1>{localName(business.name, lang)}</h1>
+          <p className="muted">{t('owner.hint')}</p>
+        </div>
+      </div>
+
+      {error && <p className="error form-error">{error}</p>}
+
+      <section className="card form-section">
+        <h2>
+          {t('form.menu')} <ItemCount count={itemCount} max={maxItems} tooMany={tooManyItems} />
+        </h2>
+        <MenuEditor menu={menu} onChange={changeMenu} upload={api.uploadImage} canAddItems={canAddItems} />
+        {!canAddItems && (
+          <LimitNote
+            tooMany={tooManyItems}
+            tooManyText={tooManyText}
+            limitReachedText={t('owner.limitReached', { max: maxItems })}
+          />
+        )}
+      </section>
+
+      <div className="form-actions frosted">
+        <button type="submit" disabled={saving || !changed}>{saving ? t('form.saving') : t('form.save')}</button>
+        {changed && <span className="muted">{t('owner.unsaved')}</span>}
+        {saved && <span className="owner-saved">{t('owner.saved')}</span>}
+      </div>
+    </form>
+  )
+}
+
+// /:slug/owner: the business owner logs in with their email and edits their own menu
+function Owner() {
+  const { slug } = useParams()
+  const { t, lang } = useLanguage()
+  const api = useMemo(() => ownerApi(slug), [slug])
+  const { business, status } = useBusiness(slug)
+  const [loggedIn, setLoggedIn] = useState(() => Boolean(api.getEmail()))
+  const [stopped, setStopped] = useState(null) // 'expired' or 'error' when the menu editor had to stop
+  const [changed, setChanged] = useState(false)
+  const name = business ? localName(business.name, lang) : ''
+
+  useDocumentTitle(name && t('owner.title', { name }))
+  useLeaveWarning(changed)
+
+  if (status === 'loading') return <MenuMessage />
+  if (status === 'notFound') return <MenuNotFound slug={slug} />
+  if (status === 'expired' || stopped === 'expired') return <MenuMessage title={t('menu.expiredTitle')} text={t('owner.expired')} />
+  if (status === 'error' || stopped === 'error') return <MenuMessage title={t('menu.errorTitle')} text={t('menu.errorText')} />
+
+  if (!loggedIn) {
     return (
       <LoginForm
         title={t('owner.title', { name })}
-        onSubmit={async (email) => {
-          const result = await loginOwner(slug, email)
-          if (result === 403) return t('owner.expired')
-          return result === 200
-        }}
-        onLogin={() => setStatus('ready')}
+        onSubmit={api.login}
+        expiredText={t('owner.expired')}
+        onLogin={() => setLoggedIn(true)}
       />
     )
   }
 
   function logout() {
     if (changed && !window.confirm(t('owner.confirmLeave'))) return
-    clearOwnerEmail(slug)
+    api.clearEmail()
     setChanged(false)
-    setMenu(null)
-    setStatus('login')
-  }
-
-  function changeMenu(newMenu) {
-    setMenu(newMenu)
-    setChanged(true)
-    setSaved(false)
-  }
-
-  // shows an error above the menu
-  function showError(message) {
-    setError(message)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  const itemCount = menu ? countItems(menu) : 0
-  const maxItems = packages.find((p) => p.id === packageId)?.maxItems ?? null
-  const canAddItems = maxItems === null || itemCount < maxItems
-  const tooManyItems = maxItems !== null && itemCount > maxItems
-
-  async function handleSubmit(e) {
-    e.preventDefault()
-    setError('')
-    setSaved(false)
-
-    const nameError = menuNameError(menu, t, lang)
-    if (nameError) return showError(nameError)
-    if (itemCount === 0) return showError(t('form.errorNoItems'))
-    if (tooManyItems) return showError(t('owner.errorTooMany', { count: itemCount, max: maxItems }))
-
-    // _key is only used by React
-    const body = JSON.parse(JSON.stringify(menu, (key, value) => (key === '_key' ? undefined : value)))
-
-    setSaving(true)
-    try {
-      const data = await ownerFetch(slug, '/menu', { method: 'PUT', body })
-      setMenu({ categories: data.categories || [], items: data.items || [] })
-      setChanged(false)
-      setSaved(true)
-    } catch (err) {
-      if (err.status === 403) setStatus('expired')
-      else if (err.message === 'Too many items for this package') {
-        showError(t('owner.errorTooMany', { count: itemCount, max: maxItems }))
-      } else showError(t('form.errorSave', { message: err.message }))
-    } finally {
-      setSaving(false)
-    }
+    setLoggedIn(false)
   }
 
   return (
@@ -171,7 +189,7 @@ function Owner() {
         links={[{ id: 'menu', label: t('owner.menu') }]}
         section="menu"
         onChange={() => {}}
-        onLogoClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        onLogoClick={scrollToTop}
         footer={
           <div className="owner-footer">
             <a href={`/${slug}`} target="_blank" rel="noreferrer" className="owner-view">{t('owner.view')}</a>
@@ -181,51 +199,7 @@ function Owner() {
       />
 
       <main className="layout-main">
-        {!menu ? (
-          <p className="muted">{t('loading')}</p>
-        ) : (
-          <form className="business-form" onSubmit={handleSubmit}>
-            <div className="form-title owner-title">
-              <img src={business.logo} alt="" className="owner-logo" />
-              <div>
-                <h1>{name}</h1>
-                <p className="muted">{t('owner.hint')}</p>
-              </div>
-            </div>
-
-            {error && <p className="error form-error">{error}</p>}
-
-            <section className="card form-section">
-              <h2>
-                {t('form.menu')}{' '}
-                <span className={tooManyItems ? 'danger-text' : 'muted'}>
-                  {maxItems === null
-                    ? t('form.itemCount', { count: itemCount })
-                    : t('form.itemCountOf', { count: itemCount, max: maxItems })}
-                </span>
-              </h2>
-              <MenuEditor
-                menu={menu}
-                onChange={changeMenu}
-                upload={(file) => uploadOwnerImage(slug, file)}
-                canAddItems={canAddItems}
-              />
-              {!canAddItems && (
-                <p className={tooManyItems ? 'error limit-note' : 'muted limit-note'}>
-                  {tooManyItems
-                    ? t('owner.errorTooMany', { count: itemCount, max: maxItems })
-                    : t('owner.limitReached', { max: maxItems })}
-                </p>
-              )}
-            </section>
-
-            <div className="form-actions frosted">
-              <button type="submit" disabled={saving || !changed}>{saving ? t('form.saving') : t('form.save')}</button>
-              {changed && <span className="muted">{t('owner.unsaved')}</span>}
-              {saved && <span className="owner-saved">{t('owner.saved')}</span>}
-            </div>
-          </form>
-        )}
+        <OwnerMenuForm api={api} business={business} onStop={setStopped} onChangedChange={setChanged} />
       </main>
     </div>
   )

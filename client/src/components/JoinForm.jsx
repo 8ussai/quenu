@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useLanguage } from '../i18n.jsx'
-import { onlyPhone } from '../config.js'
+import { BUSINESS_TYPES } from '../config.js'
+import { onlyPhone } from '../format.js'
 
 const emptyForm = {
   businessName: '',
   ownerName: '',
   phone: '',
   email: '',
-  type: 'restaurant',
+  type: BUSINESS_TYPES[0],
   message: '',
 }
 
@@ -91,8 +92,7 @@ function JoinForm() {
         <label>
           {t('join.type')}
           <select name="type" value={form.type} onChange={handleChange}>
-            <option value="restaurant">{t('type.restaurant')}</option>
-            <option value="market">{t('type.market')}</option>
+            {BUSINESS_TYPES.map((type) => <option key={type} value={type}>{t(`type.${type}`)}</option>)}
           </select>
         </label>
 

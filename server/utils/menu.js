@@ -1,102 +1,110 @@
-const path = require("path")
-const fs = require("fs")
-const Business = require("../models/Business")
+const path = require('path')
+const fs = require('fs/promises')
+const Business = require('../models/Business')
+const { MAX_ITEMS } = require('../constants')
+const { badRequest } = require('./httpError')
 
-const MAX_ITEMS = { small: 100, medium: 500, large: Infinity }
+const UPLOADS_DIR = path.join(__dirname, '..', 'uploads')
 
+function isObject(value) {
+  return Boolean(value) && typeof value === 'object'
+}
+
+// Every image path a business uses: its logo and its item photos
 function getImages(business) {
-    const images = []
-    if (business.logo) {
-        images.push(business.logo)
-    }
-    for (const category of business.categories || []) {
-        for (const item of category.items || []) {
-            if (item.image) {
-                images.push(item.image)
-            }
-        }
-    }
-    for (const item of business.items || []) {
-        if (item.image) {
-            images.push(item.image)
-        }
-    }
-    return images
+  const categoryItems = (business.categories || []).flatMap((category) => category.items || [])
+  const allItems = categoryItems.concat(business.items || [])
+  return [business.logo, ...allItems.map((item) => item.image)].filter(Boolean)
 }
 
-async function deleteIfUnused(p) {
-    if (!p || !p.startsWith('/uploads/')) {
-        return
-    }
+// Deletes an uploaded image, unless a business still uses it
+async function deleteIfUnused(imagePath) {
+  if (!imagePath || !imagePath.startsWith('/uploads/')) {
+    return
+  }
 
-    const used = await Business.exists({
-        $or: [{ logo: p }, { "categories.items.image": p }, { "items.image": p }],
-    })
-    if (used) {
-        return
-    }
+  const used = await Business.exists({
+    $or: [{ logo: imagePath }, { 'categories.items.image': imagePath }, { 'items.image': imagePath }],
+  })
+  if (used) {
+    return
+  }
 
-    const file = path.join(__dirname, '..', 'uploads', path.basename(p))
-    try {
-        await fs.promises.unlink(file)
-    } catch (err) {
-        if (err.code !== "ENOENT") {
-            throw err
-        }
+  try {
+    await fs.unlink(path.join(UPLOADS_DIR, path.basename(imagePath)))
+  } catch (err) {
+    if (err.code !== 'ENOENT') {
+      throw err
     }
+  }
 }
 
+// Deletes the images that were in oldImages but are not in newImages
+async function deleteRemovedImages(oldImages, newImages) {
+  const kept = new Set(newImages)
+  for (const image of new Set(oldImages)) {
+    if (!kept.has(image)) {
+      await deleteIfUnused(image)
+    }
+  }
+}
+
+// A missing price is allowed; Mongoose reports it as required
 function isValidPrice(value) {
-    if (value === undefined) {
-        return true
-    }
-    const price = Number(value)
-    return Number.isFinite(price) && price >= 0
+  if (value === undefined) {
+    return true
+  }
+  const price = Number(value)
+  return Number.isFinite(price) && price >= 0
 }
 
-function validateMenu(body, packageName) {
-    if (!body || typeof body !== "object") {
-        return "Invalid body"
-    }
-
-    const categories = body.categories === undefined ? [] : body.categories
-    const items = body.items === undefined ? [] : body.items
-    if (!Array.isArray(categories) || !Array.isArray(items)) {
-        return "categories and items must be arrays"
-    }
-    for (const category of categories) {
-        if (!category || typeof category !== "object") {
-            return "Invalid category"
-        }
-        if (category.items === undefined) {
-            category.items = []
-        }
-        if (!Array.isArray(category.items)) {
-            return "Category items must be an array"
-        }
-    }
-    body.categories = categories
-    body.items = items
-
-    if (categories.length > 0 && items.length > 0) {
-        return "Items must be inside a category when the menu has categories"
-    }
-
-    const allItems = categories.flatMap((category) => category.items).concat(items)
-    for (const item of allItems) {
-        if (!item || typeof item !== "object") {
-            return "Invalid item"
-        }
-        if (!isValidPrice(item.price)) {
-            return "Price must be a number of 0 or more"
-        }
-    }
-
-    if (allItems.length > MAX_ITEMS[packageName]) {
-        return "Too many items for this package"
-    }
-
-    return null
+function listOrEmpty(value, message) {
+  const list = value === undefined ? [] : value
+  if (!Array.isArray(list)) {
+    throw badRequest('INVALID_MENU', message)
+  }
+  return list
 }
 
-module.exports = { MAX_ITEMS, getImages, deleteIfUnused, validateMenu }
+function parseCategory(category) {
+  if (!isObject(category)) {
+    throw badRequest('INVALID_MENU', 'Invalid category')
+  }
+  return { ...category, items: listOrEmpty(category.items, 'Category items must be an array') }
+}
+
+function checkItem(item) {
+  if (!isObject(item)) {
+    throw badRequest('INVALID_MENU', 'Invalid item')
+  }
+  if (!isValidPrice(item.price)) {
+    throw badRequest('INVALID_PRICE', 'Price must be a number of 0 or more')
+  }
+}
+
+// Reads the menu out of a request body: { categories, items }.
+// Missing lists become empty ones; the body itself is not changed.
+// Throws a 400 HttpError when the menu is not valid or too big for the package.
+function parseMenu(body, packageName) {
+  if (!isObject(body)) {
+    throw badRequest('INVALID_BODY', 'Invalid body')
+  }
+
+  const categories = listOrEmpty(body.categories, 'categories and items must be arrays').map(parseCategory)
+  const items = listOrEmpty(body.items, 'categories and items must be arrays')
+
+  if (categories.length > 0 && items.length > 0) {
+    throw badRequest('MIXED_MENU', 'Items must be inside a category when the menu has categories')
+  }
+
+  const allItems = categories.flatMap((category) => category.items).concat(items)
+  allItems.forEach(checkItem)
+
+  if (allItems.length > MAX_ITEMS[packageName]) {
+    throw badRequest('TOO_MANY_ITEMS', 'Too many items for this package')
+  }
+
+  return { categories, items }
+}
+
+module.exports = { UPLOADS_DIR, getImages, deleteIfUnused, deleteRemovedImages, parseMenu }

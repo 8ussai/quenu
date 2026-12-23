@@ -85,9 +85,9 @@ The client reads only variables that start with `VITE_`. Restart `npm run dev` a
 |---|---|
 | `VITE_SITE_URL` | The public address, for example `https://qu-enu.com`. It goes into QR codes and contracts. If it's empty, the current address is used, which is `localhost` while developing. |
 | `VITE_SETUP_PRICE` | One-time setup and QR price (JOD) |
-| `VITE_SMALL_INSTALLATION`, `VITE_SMALL_ANNUAL` | Package 1 (up to 100 items): the optional photography and price compilation fee, and the annual subscription |
-| `VITE_MEDIUM_INSTALLATION`, `VITE_MEDIUM_ANNUAL` | Package 2 (up to 500 items) |
-| `VITE_LARGE_INSTALLATION`, `VITE_LARGE_ANNUAL` | Package 3 (no limit) |
+| `VITE_SMALL_SERVICE`, `VITE_SMALL_ANNUAL` | Package 1 (up to 100 items): the optional photography and price compilation fee, and the annual subscription |
+| `VITE_MEDIUM_SERVICE`, `VITE_MEDIUM_ANNUAL` | Package 2 (up to 500 items) |
+| `VITE_LARGE_SERVICE`, `VITE_LARGE_ANNUAL` | Package 3 (no limit) |
 
 Current prices:
 
@@ -132,9 +132,12 @@ Both `scripts/fake-data.js` and its logos (`client/public/samples/`) are in `.gi
 server/
   index.js                 app setup: security headers, gzip, rate limits, routes,
                            the built site, error handler, daily upload cleanup
+  constants.js             business types, package limits, sizes (some are copied in the client)
   middleware/
-    adminAuth.js           checks the x-admin-password header
+    adminAuth.js           checks the x-admin-email header
+    ownerAuth.js           checks the x-owner-email header against the business's owner
     upload.js              multer: images only (png/jpg/webp/gif), 2 MB, server-made names
+    errorHandler.js        turns every error into { code, message } with the right status
   models/
     Business.js            a business and its menu
     Request.js             a join request from the website
@@ -142,8 +145,14 @@ server/
     businesses.js          public: list of businesses, one menu
     requests.js            public: send a join request
     admin.js               admin: login, upload, requests, businesses
+    owner.js               owner: login, upload, read and save their own menu
   utils/
+    httpError.js           HttpError(status, code, message), thrown by routes
+    menu.js                parseMenu(), the images a menu uses, deleting unused ones
+    business.js            parseBusiness(): checks the admin's business form
+    sameEmail.js           email check in constant time
     cleanupUploads.js      deletes uploaded files no menu uses (older than a day)
+  test/                    node --test unit tests
   uploads/                 uploaded images (not in git)
 
 client/
@@ -152,16 +161,23 @@ client/
   public/logo/             quenu logos and icons
   src/
     main.jsx, App.jsx      providers and routes
-    config.js              site address, price/date formatting, names, logos, fetchBusinesses()
+    config.js              site address, domain, Instagram, business types
+    format.js              prices, dates, names in two languages, phone numbers
+    assets.js              logo paths
+    publicApi.js           fetchBusinesses(), fetchBusiness(slug)
+    apiClient.js           createApiClient(): the email-protected API (admin and owner)
+    adminApi.js, ownerApi.js  the two clients made with it
+    hooks.js               useBusiness, useEscapeKey, useDocumentTitle
     i18n.jsx               language context (ar/en, rtl/ltr)
     translations.js        all site text in Arabic and English
     theme.jsx              light/dark context
     menuTheme.js           one colour → all menu colours, with contrast checks
     prices.js              packages and bill lines from client/.env
-    adminApi.js            admin fetch helper (password in sessionStorage)
-    pages/                 Home, BusinessMenu, Admin
+    pages/                 Home, BusinessMenu, Admin, Owner
     components/            sidebar, home sections, join form, switches, 404 page
-    components/admin/      business form, menu editors, QR card, bill, contract, printing
+    components/admin/      business form (one component per section), menu editors,
+                           QR card, bill, contract, printing
+    test/                  Vitest unit tests
 
 scripts/
   fake-data.js             sample menus (local only, see above)
@@ -193,7 +209,7 @@ scripts/
 
 ## API
 
-All bodies are JSON. Errors are JSON in the form `{ "message": "..." }`.
+All bodies are JSON. Errors are JSON in the form `{ "code": "SLUG_TAKEN", "message": "..." }`. The client decides what to show from `code`, never from the message text, so messages can change freely. Codes include `NOT_FOUND`, `UNAUTHORIZED`, `EXPIRED`, `INVALID_JSON`, `TOO_LARGE`, `VALIDATION`, `REQUIRED_FIELDS`, `INVALID_SLUG`, `SLUG_RESERVED`, `SLUG_TAKEN`, `INVALID_PACKAGE`, `INVALID_MENU`, `MIXED_MENU`, `INVALID_PRICE`, `TOO_MANY_ITEMS`, `NO_FILE`, `RATE_LIMITED` and `SERVER_ERROR`.
 
 ### Public
 
@@ -213,7 +229,7 @@ Every request needs the header `x-admin-password: <ADMIN_PASSWORD>`. After 10 wr
 | `POST /api/admin/login` | Checks the password: `200` or `401` |
 | `POST /api/admin/upload` | multipart field `image`, a png/jpg/webp/gif of at most 2 MB. Answers `{ path: "/uploads/..." }`, `400` for a wrong file type, `413` if too large. |
 | `GET /api/admin/requests?page=1&limit=20` | Join requests, newest first, at most 100 per page. Answers `{ items, total, page, pages }`. |
-| `PATCH /api/admin/requests/:id` | Update a request, for example `{ "status": "done" }` |
+| `PATCH /api/admin/requests/:id` | Change a request's status: `{ "status": "done" }` (or `"new"`). Other fields are not accepted. |
 | `DELETE /api/admin/requests/:id` | Delete a request |
 | `GET /api/admin/businesses` | All businesses with every field, newest first |
 | `POST /api/admin/businesses` | Create a business: `201`, `400` invalid, `409` slug taken |
@@ -256,11 +272,11 @@ The server checks a business before saving it:
 ## Frontend notes
 
 - **Language:** `useLanguage()` gives `{ lang, setLang, t }`. `t('key', { values })` reads from `translations.js`, so every new text needs an Arabic and an English entry. The language is saved in `localStorage` and sets `<html lang dir>`.
-- **Names in two languages:** use `localName(name, lang)` from `config.js`. It falls back to the other language when one is missing.
+- **Names in two languages:** use `localName(name, lang)` from `format.js`. It falls back to the other language when one is missing.
 - **Light/dark:** `useTheme()` gives `{ theme, setTheme }`. It follows the device until the switch is used, and then remembers the choice. The colours are CSS variables in `index.css` under `[data-theme="dark"]`.
 - **Menu colours:** `menuThemeStyle(color)` in `menuTheme.js` returns the CSS variables for a menu page, for both light and dark mode.
 - **Prices:** `billLines(business)` in `prices.js` is the single source for bill and contract amounts.
-- **Admin calls:** use `adminFetch(path, { method, body })` and `uploadImage(file)` from `adminApi.js`. They add the password, throw an `Error` with `.status` when a request fails, and log out on `401`.
+- **Admin and owner calls:** use `adminApi.request(path, { method, body })` and `adminApi.uploadImage(file)`, or the same on `ownerApi(slug)`. They add the email header, throw an `Error` with `.status` and `.code` when a request fails, and log out on `401`.
 - **Printing:** `PrintDocument` renders the bill or contract twice: once as a preview in a modal, and once in `<body>` for printing. `Print.css` hides everything else when printing.
 - **Style:** keep the code simple and the comments in plain language. Prefer a small function over a new library.
 
@@ -271,10 +287,15 @@ The server checks a business before saving it:
 ```bash
 cd client
 npm run lint      # oxlint
+npm test          # Vitest unit tests (src/test)
 npm run build     # production build into client/dist
+
+cd server
+npm run lint      # oxlint
+npm test          # node --test unit tests (test/)
 ```
 
-There are no automated tests yet. Before a release, check by hand:
+The unit tests cover the logic without a database or a browser: menu and business checks, the error handler, the email check, prices and bills, colours, form values and the API client. Before a release, also check by hand:
 
 1. **Join form:** send a request from `/home`, then find it in `/admin` and mark it done.
 2. **Create a menu:** with a logo, categories, items with photos, a colour and a package. Open `/<slug>` in Arabic and English, in light and dark mode.

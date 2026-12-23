@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLanguage } from '../../i18n.jsx'
-import { localName } from '../../config.js'
+import { localName } from '../../format.js'
+import { useEscapeKey } from '../../hooks.js'
 import LanguageSwitch from '../LanguageSwitch.jsx'
 import Bill from './Bill.jsx'
 import Contract from './Contract.jsx'
@@ -15,14 +16,7 @@ function PrintDocument({ business, type, onClose }) {
   const [docLang, setDocLang] = useState(lang) // starts in the site's language
   const Document = type === 'bill' ? Bill : Contract
 
-  // close with the Escape key
-  useEffect(() => {
-    function handleKey(e) {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', handleKey)
-    return () => window.removeEventListener('keydown', handleKey)
-  }, [onClose])
+  useEscapeKey(onClose)
 
   return (
     <>

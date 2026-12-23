@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { translate } from '../../translations.js'
-import { INSTAGRAM_HANDLE, formatDate, formatPrice, localName, logoFor } from '../../config.js'
-import InstagramIcon from '../InstagramIcon.jsx'
-import { billLines, businessPackage } from '../../prices.js'
+import { formatDate, formatPrice, localName } from '../../format.js'
+import { logoFor } from '../../assets.js'
+import { billLines, billTotal, businessPackage } from '../../prices.js'
+import DocFooter from './DocFooter.jsx'
 
 // The bill number, like Q-2026-A3F09C: the year the contract starts and the end of the business id.
 // It is the same every time the bill is printed. The last 6 characters of a MongoDB id
@@ -23,7 +24,7 @@ function Bill({ business, lang }) {
     annual: t('doc.lineAnnual', { package: packageName }),
   }
   const lines = billLines(business)
-  const total = lines.reduce((sum, line) => sum + line.quantity * line.price, 0)
+  const total = billTotal(lines)
 
   return (
     <div className="doc" lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
@@ -80,16 +81,7 @@ function Bill({ business, lang }) {
 
       <p className="doc-note">{t('doc.billNote')}</p>
 
-      <footer className="doc-footer">
-        <span>{t('doc.footer')}</span>
-        <span className="doc-links">
-          <span className="doc-instagram">
-            <InstagramIcon />
-            <bdi>@{INSTAGRAM_HANDLE}</bdi>
-          </span>
-          <bdi>qu-enu.com</bdi>
-        </span>
-      </footer>
+      <DocFooter text={t('doc.footer')} />
     </div>
   )
 }

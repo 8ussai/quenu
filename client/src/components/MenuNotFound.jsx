@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { fetchBusinesses, localName } from '../config.js'
+import { localName } from '../format.js'
+import { fetchBusinesses } from '../publicApi.js'
 import { useLanguage } from '../i18n.jsx'
 import LanguageSwitch from './LanguageSwitch.jsx'
 import ThemeSwitch from './ThemeSwitch.jsx'

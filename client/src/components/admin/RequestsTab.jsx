@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { adminFetch } from '../../adminApi.js'
+import { adminApi } from '../../adminApi.js'
 import { useLanguage } from '../../i18n.jsx'
-import { formatDateTime } from '../../config.js'
+import { formatDateTime } from '../../format.js'
 
 const filters = ['new', 'done', 'all']
 
@@ -30,7 +30,7 @@ function RequestsTab({ requests, setRequests, total, setTotal, onLoadMore, loadi
   async function toggleStatus(request) {
     const status = request.status === 'new' ? 'done' : 'new'
     try {
-      const updated = await adminFetch(`/requests/${request._id}`, { method: 'PATCH', body: { status } })
+      const updated = await adminApi.request(`/requests/${request._id}`, { method: 'PATCH', body: { status } })
       setRequests(requests.map((r) => (r._id === updated._id ? updated : r)))
       setActionError('')
     } catch (err) {
@@ -41,7 +41,7 @@ function RequestsTab({ requests, setRequests, total, setTotal, onLoadMore, loadi
   async function deleteRequest(request) {
     if (!window.confirm(t('requests.confirmDelete', { name: request.businessName }))) return
     try {
-      await adminFetch(`/requests/${request._id}`, { method: 'DELETE' })
+      await adminApi.request(`/requests/${request._id}`, { method: 'DELETE' })
       setRequests(requests.filter((r) => r._id !== request._id))
       setTotal(total - 1)
       setActionError('')
