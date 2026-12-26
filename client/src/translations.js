@@ -59,8 +59,8 @@ export const translations = {
     'faq2.a': 'أرسل لنا التعديل ونحدّث المنيو خلال وقت قصير.',
     'faq3.q': 'ماذا يحدث عند انتهاء الاشتراك؟',
     'faq3.a': 'يتوقف عرض المنيو حتى يتم التجديد، وتبقى بياناتك محفوظة.',
-    'faq4.q': 'هل يمكنني اختيار لون المنيو؟',
-    'faq4.a': 'نعم، نختار معك لوناً يناسب هوية مشروعك.',
+    'faq4.q': 'هل يمكنني اختيار تصميم المنيو؟',
+    'faq4.a': 'نعم، نصمّم معك المنيو ليناسب هوية مشروعك: طريقة عرض الأصناف، والخط، والألوان، وشكل الشعار، وصورة الغلاف. ويظهر بشكل مرتب على الهاتف واللابتوب.',
     'footer.rights': '© {year} كوينو. جميع الحقوق محفوظة.',
     'footer.instagram': 'كوينو على إنستغرام',
 
@@ -374,8 +374,8 @@ export const translations = {
     'faq2.a': 'Send us the change and we update the menu shortly.',
     'faq3.q': 'What happens when the subscription ends?',
     'faq3.a': 'The menu goes offline until it is renewed, and your data is kept.',
-    'faq4.q': 'Can I choose the menu\'s colour?',
-    'faq4.a': 'Yes, we pick a colour with you that matches your brand.',
+    'faq4.q': 'Can I choose how my menu looks?',
+    'faq4.a': 'Yes, we design it with you to match your brand: the layout, font, colours, logo shape and cover photo. It looks good on phones and laptops.',
     'footer.rights': '© {year} quenu. All rights reserved.',
     'footer.instagram': 'quenu on Instagram',
 
