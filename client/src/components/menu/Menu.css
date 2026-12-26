@@ -1,0 +1,858 @@
+/* The public menu. Its colours and font come from the business's design:
+   MenuView.jsx sets the --menu-* variables. The laptop layout is at the end. */
+
+.menu {
+  --menu-radius: 20px;
+  --menu-pill: 22px;
+  --menu-logo: 88px;
+  --menu-height: 100dvh; /* the preview in the admin form sets its own */
+  background: var(--menu-page);
+  color: var(--menu-text);
+  font-family: var(--menu-font), 'Readex Pro', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.menu.corners-square {
+  --menu-radius: 4px;
+  --menu-pill: 5px;
+}
+
+.menu.logo-small { --menu-logo: 64px; }
+.menu.logo-large { --menu-logo: 116px; }
+
+/* the laptop rules look at the width of this box, so they also work in the preview */
+.menu-page {
+  container: menu / inline-size;
+  min-height: var(--menu-height);
+}
+
+.menu h1,
+.menu h2,
+.menu p {
+  margin: 0;
+  color: inherit;
+}
+
+/* start from plain buttons, without the site's green pills */
+.menu button {
+  padding: 0;
+  background: none;
+  color: inherit;
+  border-radius: 0;
+  font-weight: 400;
+}
+
+.menu button:focus-visible,
+.menu a:focus-visible,
+.menu-search:focus-visible {
+  outline: 3px solid var(--menu-accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.menu-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Header */
+.menu-header {
+  position: relative;
+}
+
+.menu-switches {
+  position: absolute;
+  top: 14px;
+  inset-inline: 16px;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.menu .menu-switches button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--menu-surface);
+  color: var(--menu-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.menu-logo {
+  flex-shrink: 0;
+  width: var(--menu-logo);
+  height: var(--menu-logo);
+  object-fit: contain;
+  background: #FFFFFF;
+  border-radius: 26%;
+}
+
+.menu-logo.circle {
+  border-radius: 50%;
+}
+
+.menu-logo.none {
+  background: none;
+  border-radius: 0;
+}
+
+.menu-title h1 {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.menu-title p {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.menu-header.solid {
+  background: var(--menu-brand);
+  color: var(--menu-on-brand);
+  border-radius: 0 0 calc(var(--menu-radius) * 1.4) calc(var(--menu-radius) * 1.4);
+}
+
+.menu-header.solid .menu-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 76px 20px 26px;
+}
+
+.menu-cover {
+  display: block;
+  width: 100%;
+  height: 212px;
+  object-fit: cover;
+  background: var(--menu-tint);
+}
+
+/* the logo sits half over the photo; the name is always under it */
+.menu-header.cover .menu-title {
+  position: relative;
+  margin-top: calc(var(--menu-logo) / -2);
+  padding: 0 20px;
+}
+
+.menu-header.cover .menu-logo {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.menu-header.cover .menu-logo:not(.none) {
+  box-shadow: 0 0 0 5px var(--menu-page);
+}
+
+.menu-header.simple .menu-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 70px 20px 8px;
+  text-align: center;
+}
+
+.menu .menu-header.cover .menu-title p,
+.menu .menu-header.simple .menu-title p {
+  color: var(--menu-muted);
+}
+
+/* Categories and search: a row that stays at the top */
+.menu-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 10px 0 8px;
+  padding-inline-start: 12px;
+  background: var(--menu-page);
+  border-bottom: 1px solid var(--menu-line);
+}
+
+.menu-tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-inline-end: 16px;
+  scrollbar-width: none;
+}
+
+.menu-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.menu .menu-tabs button {
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: var(--menu-pill);
+  color: var(--menu-muted);
+}
+
+.menu .menu-tabs button:focus-visible {
+  outline-offset: -3px;
+}
+
+.menu .menu-tabs button[aria-current='true'] {
+  background: var(--menu-brand);
+  color: var(--menu-on-brand);
+  font-weight: 700;
+}
+
+.menu .menu-bar-button {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.menu .menu-search {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  margin-inline-end: 12px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--menu-pill);
+  background: var(--menu-surface);
+  color: var(--menu-text);
+  font-size: 16px; /* smaller text makes iPhones zoom in */
+}
+
+.menu .menu-search:has(+ .menu-bar-button) {
+  margin-inline-end: 0;
+}
+
+.menu .menu-search::placeholder {
+  color: var(--menu-muted);
+  opacity: 1;
+}
+
+/* the bar has its own close button */
+.menu-search::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* Items. Each one is a button that opens the item. */
+.menu-list {
+  min-width: 0;
+  padding: 0 16px 8px;
+}
+
+.menu .menu-section h2 {
+  padding: 26px 0 14px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* a menu without categories has no headings */
+.menu-section .menu-items:first-child {
+  padding-top: 20px;
+}
+
+.menu-items {
+  display: grid;
+  gap: 12px;
+}
+
+.menu .menu-item {
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+  background: var(--menu-surface);
+  border-radius: var(--menu-radius);
+  text-align: start;
+}
+
+.menu .menu-item:active {
+  transform: scale(0.98);
+}
+
+/* long menus: the browser skips drawing items that are far from the screen */
+.long .menu-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 112px;
+}
+
+.menu-item-photo {
+  display: block;
+  object-fit: cover;
+  background: var(--menu-tint);
+}
+
+.menu-item-empty {
+  display: none;
+}
+
+.menu-item-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 16px;
+}
+
+.menu-item-text b {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.menu-item-text small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  color: var(--menu-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.menu-price {
+  color: var(--menu-accent);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.menu-item-text .menu-price {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* List: the photo beside the text */
+.layout-list .menu-item:not(.no-photo) {
+  min-height: 112px;
+}
+
+.layout-list .menu-item-photo {
+  order: 1;
+  flex-shrink: 0;
+  width: 112px;
+  height: auto;
+  min-height: 100%;
+  align-self: stretch;
+}
+
+/* Grid: two photo cards in a row */
+.layout-grid .menu-items {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.layout-grid .menu-item {
+  flex-direction: column;
+}
+
+.layout-grid.long .menu-item {
+  contain-intrinsic-size: auto 270px;
+}
+
+.layout-grid .menu-item-photo,
+.layout-grid .menu-item-empty {
+  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+/* no photo: the logo, faded, on the menu's colour */
+.layout-grid .menu-item-empty {
+  display: grid;
+  place-items: center;
+  background: var(--menu-tint);
+}
+
+.menu-item-empty img {
+  width: 44%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  opacity: 0.55;
+}
+
+.layout-grid .menu-item-text {
+  width: 100%;
+  padding: 12px 14px 14px;
+}
+
+.layout-grid .menu-item-text b {
+  font-size: 16px;
+}
+
+/* Large photos: one big card per item */
+.layout-large .menu-items {
+  gap: 18px;
+}
+
+.layout-large .menu-item {
+  flex-direction: column;
+}
+
+.layout-large.long .menu-item {
+  contain-intrinsic-size: auto 320px;
+}
+
+.layout-large .menu-item-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+}
+
+.layout-large .menu-item-text b {
+  font-size: 20px;
+}
+
+.layout-large .menu-item-text .menu-price {
+  font-size: 18px;
+}
+
+/* Classic: like a printed menu, without photos */
+.layout-classic .menu-items {
+  gap: 0;
+}
+
+.menu .layout-classic .menu-item {
+  background: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--menu-line);
+}
+
+.layout-classic.long .menu-item {
+  contain-intrinsic-size: auto 62px;
+}
+
+.layout-classic .menu-item-photo {
+  display: none;
+}
+
+.layout-classic .menu-item-text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  padding: 14px 2px;
+}
+
+.layout-classic .menu-item-text .menu-price {
+  grid-area: 1 / 2;
+  margin: 0;
+  padding: 0;
+}
+
+.layout-classic .menu-item-text small {
+  grid-column: 1 / -1;
+}
+
+.menu .menu-empty {
+  padding: 56px 16px;
+  color: var(--menu-muted);
+  text-align: center;
+}
+
+/* QR code, Instagram and quenu */
+.menu-share {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.menu .menu-share p {
+  color: var(--menu-muted);
+  line-height: 1.5;
+}
+
+.menu-qr {
+  width: 132px;
+  height: 132px;
+  padding: 6px;
+  background: #FFFFFF;
+  border-radius: min(14px, var(--menu-radius));
+}
+
+.menu-instagram {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--menu-pill);
+  background: var(--menu-surface);
+  color: var(--menu-accent);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.menu-instagram bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu .instagram-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.menu-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding: 36px 16px 40px;
+}
+
+.menu-quenu {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+}
+
+.menu-quenu a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--menu-muted);
+  text-decoration: none;
+}
+
+.menu-quenu img {
+  display: block;
+  height: 20px;
+}
+
+.menu .menu-quenu .instagram-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* One item up close */
+.menu-window {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  container: menu-window / size;
+}
+
+.menu-window-back {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  animation: menu-fade 0.2s;
+}
+
+.menu-window-box {
+  position: relative;
+  width: 100%;
+  max-height: 88%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--menu-surface);
+  border-radius: calc(var(--menu-radius) * 1.3) calc(var(--menu-radius) * 1.3) 0 0;
+  animation: menu-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.menu-window-box img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 0.85;
+  object-fit: cover;
+}
+
+.menu .menu-window-close {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--menu-surface);
+  color: var(--menu-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.menu-window-text {
+  padding: 22px 20px calc(36px + env(safe-area-inset-bottom, 0px));
+}
+
+.menu .menu-window-text h2 {
+  font-size: 25px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.no-photo .menu-window-text h2 {
+  padding-inline-end: 52px;
+}
+
+.menu .menu-window-text p {
+  margin-top: 8px;
+  color: var(--menu-muted);
+}
+
+.menu-window-text .menu-price {
+  display: block;
+  margin-top: 14px;
+  font-size: 21px;
+}
+
+@keyframes menu-fade {
+  from { opacity: 0; }
+}
+
+@keyframes menu-up {
+  from { transform: translateY(60%); }
+}
+
+/* While the menu loads */
+.menu-skeleton {
+  min-height: 100dvh;
+  background: var(--page);
+}
+
+.menu-skeleton-header {
+  height: 190px;
+  background: var(--fill);
+}
+
+.menu-skeleton-cards {
+  display: grid;
+  gap: 12px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 84px 16px 16px;
+}
+
+.menu-skeleton-cards div {
+  height: 112px;
+  border-radius: 20px;
+  background: var(--fill);
+  animation: menu-pulse 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes menu-pulse {
+  to { opacity: 0.45; }
+}
+
+@media (min-width: 800px) {
+  .menu-skeleton-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Laptops, from 800px (WIDE_FROM in menuScroll.js): search, categories, QR code and
+   Instagram in a side column, and the items in several columns */
+@container menu (min-width: 800px) {
+  .menu-switches,
+  .menu-body {
+    --menu-side: max(32px, calc((100cqw - 1120px) / 2));
+  }
+
+  .menu-switches {
+    inset-inline: var(--menu-side);
+  }
+
+  .menu-title h1 { font-size: 44px; }
+  .menu-title p { font-size: 17px; }
+
+  .menu-header.solid {
+    border-radius: 0;
+  }
+
+  .menu-header.solid .menu-title {
+    gap: 24px;
+    padding: 44px max(32px, calc((100cqw - 1120px) / 2));
+  }
+
+  .menu-cover {
+    height: 280px;
+  }
+
+  .menu-header.cover .menu-title {
+    display: flex;
+    align-items: flex-start;
+    gap: 22px;
+    padding: 0 max(32px, calc((100cqw - 1120px) / 2));
+  }
+
+  .menu-header.cover .menu-logo {
+    margin: 0;
+  }
+
+  .menu-header.cover .menu-title > div {
+    padding-top: calc(var(--menu-logo) / 2 + 10px);
+  }
+
+  .menu-header.simple .menu-title {
+    padding: 44px 32px 12px;
+  }
+
+  .menu-body {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    align-items: start;
+    gap: 40px;
+    padding: 0 var(--menu-side);
+  }
+
+  .menu-list {
+    padding: 0 0 24px;
+  }
+
+  /* an empty menu has no side column */
+  .menu-list:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .menu-bar {
+    top: 24px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    max-height: calc(var(--menu-height) - 48px);
+    margin-top: 32px;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+
+  .menu .menu-search {
+    flex: none;
+    margin: 0 0 12px;
+  }
+
+  /* with many categories only this list scrolls, so the QR code stays in view */
+  .menu-tabs {
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 92px;
+    overflow: hidden auto;
+    padding: 0;
+  }
+
+  .menu .menu-tabs button {
+    text-align: start;
+  }
+
+  .menu .menu-tabs button:hover:not([aria-current='true']) {
+    background: var(--menu-surface);
+    color: var(--menu-text);
+  }
+
+  .menu-bar .menu-share {
+    flex-shrink: 0;
+    margin-top: 16px;
+    padding-top: 18px;
+    border-top: 1px solid var(--menu-line);
+  }
+
+  .menu-bar .menu-qr {
+    width: 116px;
+    height: 116px;
+  }
+
+  .menu .menu-section h2 {
+    padding-top: 32px;
+    font-size: 28px;
+  }
+
+  .menu-section .menu-items:first-child {
+    padding-top: 32px;
+  }
+
+  .menu-item:hover .menu-item-text b {
+    color: var(--menu-accent);
+  }
+
+  .layout-list .menu-items,
+  .layout-large .menu-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .layout-grid .menu-items {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .layout-classic .menu-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+  }
+}
+
+@container menu-window (min-width: 800px) {
+  .menu-window-back {
+    align-items: center;
+    padding: 32px;
+  }
+
+  .menu-window-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(820px, 100%);
+    max-height: 100%;
+    border-radius: var(--menu-radius);
+  }
+
+  .menu-window-box.no-photo {
+    display: block;
+    width: min(480px, 100%);
+  }
+
+  .menu-window-box img {
+    height: 100%;
+    aspect-ratio: 1;
+  }
+
+  .menu-window-text {
+    padding: 72px 32px 36px;
+  }
+
+  .no-photo .menu-window-text {
+    padding-top: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-window-back,
+  .menu-window-box,
+  .menu-skeleton-cards div {
+    animation: none;
+  }
+
+  .menu .menu-item:active {
+    transform: none;
+  }
+}
