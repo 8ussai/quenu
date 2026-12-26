@@ -58,7 +58,7 @@ Open http://localhost:5173. Vite passes `/api` and `/uploads` to the server on p
 
 | Page | What it is |
 |---|---|
-| `/home` | Introduction, pricing, FAQ, the join form, and the list of restaurants and markets |
+| `/home` | Introduction, pricing, FAQ, the join form, and the list of restaurants, cafés and markets |
 | `/<slug>` | A business's menu, for example `/zaytouna-kitchen` |
 | `/admin` | Admin panel (password) |
 
@@ -216,9 +216,9 @@ All bodies are JSON. Errors are JSON in the form `{ "code": "SLUG_TAKEN", "messa
 | Method and path | Description | Answers |
 |---|---|---|
 | `GET /api/health` | Health check | `200 {"ok":true}` |
-| `GET /api/businesses?type=restaurant\|market` | Active businesses (`name slug type logo expiresAt`), oldest first | `200 [...]` |
+| `GET /api/businesses?type=restaurant\|cafe\|market` | Active businesses (`name slug type logo expiresAt`), oldest first | `200 [...]` |
 | `GET /api/businesses/:slug` | One menu, without owner, billing and contract | `200`, `404` not found, `410` expired |
-| `POST /api/requests` | Join request: `businessName`, `ownerName`, `phone`, `email`, `type` (`restaurant`/`market`), optional `message` (≤ 1000 characters) | `201`, `400`, `429` (more than 5 per hour per IP) |
+| `POST /api/requests` | Join request: `businessName`, `ownerName`, `phone`, `email`, `type` (`restaurant`/`cafe`/`market`), optional `message` (≤ 1000 characters) | `201`, `400`, `429` (more than 5 per hour per IP) |
 
 ### Admin
 
@@ -251,7 +251,7 @@ The server checks a business before saving it:
 |---|---|---|
 | `name` | `{ ar, en }` | At least one of the two is required |
 | `slug` | String | Unique, lowercase; the menu's address |
-| `type` | `restaurant` \| `market` | |
+| `type` | `restaurant` \| `cafe` \| `market` | |
 | `logo` | String | Upload path |
 | `theme` | String | `#RRGGBB`, default `#00B37E` |
 | `owner` | `{ name, phone, email }` | Never sent by public routes |

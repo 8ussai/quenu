@@ -1,5 +1,6 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
+const Business = require('../models/Business')
 const { parseBusiness, parseSlug } = require('../utils/business')
 
 function codeOf(fn) {
@@ -19,6 +20,14 @@ test('parseBusiness cleans the slug and keeps the rest', () => {
   assert.equal(business.type, 'restaurant')
   assert.deepEqual(business.categories, [])
   assert.equal(valid.slug, ' Al-Sham ', 'the body is not changed')
+})
+
+test('a business can only have a known type', () => {
+  const typeError = (type) => new Business({ type }).validateSync().errors.type
+  for (const type of ['restaurant', 'cafe', 'market']) {
+    assert.equal(typeError(type), undefined)
+  }
+  assert.ok(typeError('bank'))
 })
 
 test('parseBusiness checks the billing', () => {

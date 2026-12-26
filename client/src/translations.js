@@ -5,6 +5,7 @@ export const translations = {
   ar: {
     // shared
     'type.restaurant': 'مطعم',
+    'type.cafe': 'كافيه',
     'type.market': 'سوق',
     loading: 'جاري التحميل...',
     delete: 'حذف',
@@ -14,15 +15,17 @@ export const translations = {
     // home
     'nav.join': 'كن جزءاً منا',
     'nav.restaurants': 'المطاعم',
+    'nav.cafes': 'الكافيهات',
     'nav.markets': 'الأسواق',
     'nav.empty': 'لا يوجد شيء بعد',
     'nav.menu': 'القائمة',
     'intro.label': 'منيو رقمي للمشاريع الصغيرة',
     'intro.title': 'منيو رقمي بمسحة واحدة',
-    'intro.text': 'كوينو تحوّل قائمة مطعمك أو متجرك إلى صفحة رقمية مع رمز QR. لا حاجة للطباعة، ويمكنك تعديل الأسعار والأصناف في أي وقت.',
+    'intro.text': 'كوينو تحوّل قائمة مطعمك أو الكافيه أو متجرك إلى صفحة رقمية مع رمز QR. لا حاجة للطباعة، ويمكنك تعديل الأسعار والأصناف في أي وقت.',
     'intro.cta': 'انضم إلينا',
     'intro.prices': 'شاهد الباقات',
     'intro.restaurants': 'مطعم',
+    'intro.cafes': 'كافيه',
     'intro.markets': 'سوق',
     'intro.always': 'المنيو متاح طوال الوقت',
     'how.title': 'كيف يعمل؟',
@@ -272,6 +275,7 @@ export const translations = {
   en: {
     // shared
     'type.restaurant': 'Restaurant',
+    'type.cafe': 'Café',
     'type.market': 'Market',
     loading: 'Loading...',
     delete: 'Delete',
@@ -281,15 +285,17 @@ export const translations = {
     // home
     'nav.join': 'Join us',
     'nav.restaurants': 'Restaurants',
+    'nav.cafes': 'Cafés',
     'nav.markets': 'Markets',
     'nav.empty': 'Nothing here yet',
     'nav.menu': 'Menu',
     'intro.label': 'Digital menus for small businesses',
     'intro.title': 'Your menu, one scan away',
-    'intro.text': 'Quenu turns your restaurant or market menu into a web page with a QR code. No printing, and you can change prices and items any time.',
+    'intro.text': 'Quenu turns your restaurant, café or market menu into a web page with a QR code. No printing, and you can change prices and items any time.',
     'intro.cta': 'Join us',
     'intro.prices': 'See packages',
     'intro.restaurants': 'restaurants',
+    'intro.cafes': 'cafés',
     'intro.markets': 'markets',
     'intro.always': 'menu online all the time',
     'how.title': 'How it works',

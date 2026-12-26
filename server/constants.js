@@ -5,7 +5,7 @@ const MINUTE_MS = 60 * 1000
 const HOUR_MS = 60 * MINUTE_MS
 const DAY_MS = 24 * HOUR_MS
 
-const BUSINESS_TYPES = ['restaurant', 'market']
+const BUSINESS_TYPES = ['restaurant', 'cafe', 'market']
 const REQUEST_STATUSES = ['new', 'done']
 
 // The most items each package allows (client/src/prices.js has the same numbers)

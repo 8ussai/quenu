@@ -8,7 +8,7 @@ import JoinForm from '../components/JoinForm.jsx'
 import InstagramIcon from '../components/InstagramIcon.jsx'
 import PartnersStrip from '../components/PartnersStrip.jsx'
 import { useLanguage } from '../i18n.jsx'
-import { BUSINESS_TYPES, INSTAGRAM_HANDLE, INSTAGRAM_URL, SITE_DOMAIN } from '../config.js'
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SITE_DOMAIN } from '../config.js'
 import { logoFor } from '../assets.js'
 import { localName } from '../format.js'
 import { fetchBusinesses } from '../publicApi.js'
@@ -51,11 +51,15 @@ function Home() {
     fetchBusinesses().then(setBusinesses)
   }, [])
 
-  const [restaurants, markets] = BUSINESS_TYPES.map((type) => businesses.filter((business) => business.type === type))
+  const ofType = (type) => businesses.filter((business) => business.type === type)
+  const restaurants = ofType('restaurant')
+  const cafes = ofType('cafe')
+  const markets = ofType('market')
 
   const links = [
     { id: 'join', label: t('nav.join') },
     { id: 'restaurants', label: t('nav.restaurants'), children: toLinks(restaurants, lang) },
+    { id: 'cafes', label: t('nav.cafes'), children: toLinks(cafes, lang) },
     { id: 'markets', label: t('nav.markets'), children: toLinks(markets, lang) },
   ]
 
@@ -71,6 +75,7 @@ function Home() {
         <div className="home">
           <Intro
             restaurantsCount={restaurants.length}
+            cafesCount={cafes.length}
             marketsCount={markets.length}
             onJoin={() => scrollToId('join')}
             onPrices={() => scrollToId('pricing')}

@@ -82,13 +82,14 @@
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 16px;
   margin-top: 16px;
 }
 
 .stat {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 10px;
 }
@@ -418,6 +419,10 @@
 
 /* Tablets and phones */
 @media (max-width: 1000px) {
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .features {
     grid-template-columns: 1fr 1fr;
   }
@@ -445,14 +450,6 @@
 
   .home-section > h2 {
     font-size: 24px;
-  }
-
-  .stats {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .stats .stat:last-child {
-    grid-column: 1 / -1;
   }
 
   .stat-number {
