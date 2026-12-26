@@ -13,6 +13,6 @@ export const INSTAGRAM_HANDLE = 'qu.enu'
 export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`
 
 // The kinds of business (BUSINESS_TYPES in server/constants.js); the first one is the default
-export const BUSINESS_TYPES = ['restaurant', 'market']
+export const BUSINESS_TYPES = ['restaurant', 'cafe', 'market']
 
 export const DAY_MS = 24 * 60 * 60 * 1000

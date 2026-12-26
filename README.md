@@ -12,9 +12,9 @@
 
 # quenu · كوينو
 
-**Digital menus for small restaurants and markets.** A business gets its menu online once and shares it as a QR code. Customers scan the code and the menu opens on their phone, in Arabic or English. No app to install.
+**Digital menus for small restaurants, cafés and markets.** A business gets its menu online once and shares it as a QR code. Customers scan the code and the menu opens on their phone, in Arabic or English. No app to install.
 
-**منيو رقمي للمطاعم والمحلات الصغيرة.** المشروع يجهّز المنيو مرة وحدة ويشاركه كرمز QR: الزبون بمسحه وبتطلع المنيو على جواله، بالعربي أو بالإنجليزي، بدون أي تطبيق.
+**منيو رقمي للمطاعم والكافيهات والمحلات الصغيرة.** المشروع يجهّز المنيو مرة وحدة ويشاركه كرمز QR: الزبون بمسحه وبتطلع المنيو على جواله، بالعربي أو بالإنجليزي، بدون أي تطبيق.
 
 🌐 [qu-enu.com](https://qu-enu.com) · 🛠️ Developer guide: [DEVELOPMENT.md](DEVELOPMENT.md)
 

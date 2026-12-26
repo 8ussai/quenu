@@ -2,7 +2,7 @@ import { useLanguage } from '../i18n.jsx'
 import { useTheme } from '../theme.jsx'
 import { symbolFor } from '../assets.js'
 
-function Intro({ restaurantsCount, marketsCount, onJoin, onPrices }) {
+function Intro({ restaurantsCount, cafesCount, marketsCount, onJoin, onPrices }) {
   const { t } = useLanguage()
   const { theme } = useTheme()
 
@@ -25,6 +25,10 @@ function Intro({ restaurantsCount, marketsCount, onJoin, onPrices }) {
         <div className="stat card">
           <span className="stat-number">{restaurantsCount}</span>
           <span className="stat-label">{t('intro.restaurants')}</span>
+        </div>
+        <div className="stat card">
+          <span className="stat-number">{cafesCount}</span>
+          <span className="stat-label">{t('intro.cafes')}</span>
         </div>
         <div className="stat card">
           <span className="stat-number">{marketsCount}</span>
