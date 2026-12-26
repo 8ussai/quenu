@@ -396,80 +396,127 @@ button.icon:hover {
   padding: 0;
 }
 
-.color-code {
+.business-form .color-code {
+  margin: 0;
   font-family: monospace;
 }
 
-/* Small previews of the menu in light and dark mode */
-.theme-previews {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 16px;
-  max-width: 420px;
-}
-
-.theme-preview {
-  border-radius: 16px;
-  overflow: hidden;
-  font-size: 13px;
-  box-shadow: inset 0 0 0 1px var(--hairline);
-  padding-bottom: 8px;
-}
-
-.theme-preview.light {
-  background: var(--light-bg);
-  color: var(--ink);
-  --accent: var(--light-accent);
-  --surface: var(--white);
-}
-
-.theme-preview.dark {
-  background: var(--dark-bg);
-  color: var(--white);
-  --accent: var(--dark-accent);
-  --surface: var(--dark-surface);
-}
-
-.theme-preview-header {
-  background: var(--brand);
-  color: var(--on-brand);
-  font-weight: 600;
-  text-align: center;
-  padding: 14px 8px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.theme-preview-item {
+/* Design section: the choices, with the live preview beside them */
+.option-buttons {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  margin: 8px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: var(--surface);
 }
 
-.theme-preview-item span {
-  height: 8px;
-  width: 40%;
-  border-radius: 4px;
-  background: currentColor;
-  opacity: 0.25;
+.option-buttons button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: var(--radius-small);
+  background: var(--fill);
+  color: var(--text);
+  font-weight: 400;
 }
 
-.theme-preview-item b {
-  color: var(--accent);
-  font-weight: 600;
+.option-buttons button:hover {
+  background: var(--fill-hover);
 }
 
-.theme-preview small {
-  display: block;
-  text-align: center;
-  opacity: 0.7;
+.option-buttons button[aria-pressed='true'] {
+  background: var(--green);
+  color: var(--white);
+}
+
+.option-buttons svg {
+  width: 18px;
+  height: 24px;
+}
+
+.design-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  gap: 32px;
+  align-items: start;
+}
+
+/* the laptop preview needs the whole width */
+.design-layout.laptop {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.design-layout.laptop .design-preview {
+  order: -1;
+}
+
+.design-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.design-cover .image-upload-preview {
+  width: 220px;
+}
+
+.design-cover .image-upload-preview img {
+  object-fit: cover;
+}
+
+.design-preview.phone {
+  position: sticky;
+  top: 20px;
+}
+
+.design-preview-switches {
+  margin-bottom: 12px;
+}
+
+.design-stage {
+  display: flex;
+  justify-content: center;
+}
+
+.design-frame {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  box-shadow: 0 0 0 1px var(--border), var(--shadow);
+}
+
+.design-preview.laptop .design-frame {
+  border-radius: 14px;
+}
+
+.design-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+
+.design-scroller {
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+/* the menu fills this screen, not the window */
+.design-screen .menu {
+  --menu-height: var(--preview-height);
+}
+
+@media (max-width: 1100px) {
+  .design-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .design-preview.phone {
+    position: static;
+  }
 }
 
 /* Packages */

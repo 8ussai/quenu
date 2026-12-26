@@ -1,5 +1,6 @@
 // Turning a business into form values and back, plus the small cleaners the form fields use.
 import { BUSINESS_TYPES, DAY_MS } from '../../config.js'
+import { fullDesign } from '../../menuDesign.js'
 import { DEFAULT_COLOR, themeColor } from '../../menuTheme.js'
 import { hasService } from '../../prices.js'
 import { newItem, withoutReactKeys } from './menuParts.js'
@@ -41,6 +42,7 @@ export function emptyBusiness() {
     type: BUSINESS_TYPES[0],
     logo: '',
     theme: DEFAULT_COLOR,
+    design: fullDesign(),
     instagram: '',
     owner: { name: '', phone: '', email: '' },
     // a menu has categories (each with items) OR one plain list of items, never both
@@ -59,6 +61,7 @@ export function toForm(business) {
     categories: business.categories || [],
     items: business.items || [],
     theme: themeColor(business.theme),
+    design: fullDesign(business.design),
     instagram: business.instagram || '',
     billing: { package: business.billing.package || 'small', photosAndPrices: hasService(business) },
     contract: {

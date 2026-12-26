@@ -40,6 +40,11 @@ export function ThemeProvider({ children }) {
   return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>
 }
 
+// Another mode for one part of the page (the menu preview), without changing the site's
+export function ThemeOverride({ theme, onChange, children }) {
+  return <ThemeContext.Provider value={{ theme, setTheme: onChange }}>{children}</ThemeContext.Provider>
+}
+
 // In a component: const { theme, setTheme } = useTheme()
 // eslint-disable-next-line react-refresh/only-export-components
 export function useTheme() {

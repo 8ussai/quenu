@@ -10,11 +10,11 @@ function isObject(value) {
   return Boolean(value) && typeof value === 'object'
 }
 
-// Every image path a business uses: its logo and its item photos
+// Every image path a business uses: its logo, its cover photo and its item photos
 function getImages(business) {
   const categoryItems = (business.categories || []).flatMap((category) => category.items || [])
   const allItems = categoryItems.concat(business.items || [])
-  return [business.logo, ...allItems.map((item) => item.image)].filter(Boolean)
+  return [business.logo, business.design?.cover, ...allItems.map((item) => item.image)].filter(Boolean)
 }
 
 // Deletes an uploaded image, unless a business still uses it
@@ -24,7 +24,12 @@ async function deleteIfUnused(imagePath) {
   }
 
   const used = await Business.exists({
-    $or: [{ logo: imagePath }, { 'categories.items.image': imagePath }, { 'items.image': imagePath }],
+    $or: [
+      { logo: imagePath },
+      { 'design.cover': imagePath },
+      { 'categories.items.image': imagePath },
+      { 'items.image': imagePath },
+    ],
   })
   if (used) {
     return

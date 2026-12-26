@@ -116,7 +116,7 @@ The item limits (100 and 500) are in two places, and both must match:
 
 ## Sample data
 
-`scripts/fake-data.js` **empties the database** (every business and join request, real ones too), then fills it with 12 sample menus and 3 join requests. One menu is already expired and one ends in 8 days. Most have a made-up Instagram username ending in `.demo`, and packages and the optional fee vary. Use it on a local database only.
+`scripts/fake-data.js` **empties the database** (every business and join request, real ones too), then fills it with 12 sample menus and 3 join requests. One menu is already expired and one ends in 8 days. Most have a made-up Instagram username ending in `.demo`, and packages, the optional fee and the menu designs vary. Use it on a local database only.
 
 ```bash
 node scripts/fake-data.js
@@ -132,7 +132,7 @@ Both `scripts/fake-data.js` and its logos (`client/public/samples/`) are in `.gi
 server/
   index.js                 app setup: security headers, gzip, rate limits, routes,
                            the built site, error handler, daily upload cleanup
-  constants.js             business types, package limits, sizes (some are copied in the client)
+  constants.js             business types, package limits, design choices, sizes (some are copied in the client)
   middleware/
     adminAuth.js           checks the x-admin-email header
     ownerAuth.js           checks the x-owner-email header against the business's owner
@@ -171,10 +171,12 @@ client/
     i18n.jsx               language context (ar/en, rtl/ltr)
     translations.js        all site text in Arabic and English
     theme.jsx              light/dark context
-    menuTheme.js           one colour → all menu colours, with contrast checks
+    menuDesign.js          the choices for a menu's design, defaults, ready-made looks, fonts
+    menuTheme.js           the picked colours → all menu colours, with contrast checks
     prices.js              packages and bill lines from client/.env
     pages/                 Home, BusinessMenu, Admin, Owner
     components/            sidebar, home sections, join form, switches, 404 page
+    components/menu/       the public menu: header, tabs and search, items, item window
     components/admin/      business form (one component per section), menu editors,
                            QR card, bill, contract, printing
     test/                  Vitest unit tests
@@ -203,7 +205,7 @@ scripts/
 - **In production**, Express also serves `client/dist`. Any address that isn't `/api` or `/uploads` gets `index.html`, and React Router shows the right page. The site and the API share one origin, so CORS isn't needed or enabled.
 - **Admin authentication:** the admin password is sent in the `x-admin-password` header on every admin request. The client keeps it in `sessionStorage`, so closing the tab forgets it. A `401` reply clears it and shows the login screen again.
 - **Expiry:** each business has `expiresAt`, the end date of its contract. Public routes hide expired menus: the list leaves them out, and the menu route answers `410`. The admin still sees them.
-- **Images:** the client uploads each image first (`POST /api/admin/upload`) and saves the returned path in the business. When a menu is edited or deleted, images it no longer uses are deleted, unless another menu still uses them. Once a day, `cleanupUploads` deletes uploaded files that no menu uses, such as photos from a form that was cancelled. It only touches files older than a day.
+- **Images:** the client makes big photos smaller (`shrinkImage.js`), uploads each image first (`POST /api/admin/upload`) and saves the returned path in the business. When a menu is edited or deleted, images it no longer uses are deleted, unless another menu still uses them. Once a day, `cleanupUploads` deletes uploaded files that no menu uses, such as photos from a form that was cancelled. It only touches files older than a day.
 
 ---
 
@@ -254,6 +256,7 @@ The server checks a business before saving it:
 | `type` | `restaurant` \| `cafe` \| `market` | |
 | `logo` | String | Upload path |
 | `theme` | String | `#RRGGBB`, default `#00B37E` |
+| `design` | Object | How the menu looks, see below |
 | `owner` | `{ name, phone, email }` | Never sent by public routes |
 | `categories` | `[{ name: {ar,en}, items: [Item] }]` | Either categories… |
 | `items` | `[Item]` | …or a plain list, never both |
@@ -262,6 +265,20 @@ The server checks a business before saving it:
 | `expiresAt` | Date | The menu goes offline after this date |
 
 **Item:** `name {ar,en}` (at least one), `price` (Number), optional `description` and `image`.
+
+**Design:** every field has a default, so businesses saved without one still work. The allowed values are in `server/constants.js` and `client/src/menuDesign.js`; a client test checks that they match.
+
+| Field | Values (the first is the default) |
+|---|---|
+| `layout` | `list`, `grid`, `large`, `classic` |
+| `font` | `Readex Pro`, `Cairo`, `Tajawal`, `Almarai`, `El Messiri`, `Changa` |
+| `accent` | Empty (same as `theme`) or `#RRGGBB`: prices and links |
+| `background` | Empty (made from `theme`) or `#RRGGBB` |
+| `header` | `solid`, `cover`, `simple` |
+| `cover` | Empty or an upload path. A `cover` header without a photo shows as `solid`. |
+| `logoShape` | `rounded`, `circle`, `none` |
+| `logoSize` | `medium`, `small`, `large` |
+| `corners` | `round`, `square` |
 
 ### Request (`server/models/Request.js`)
 
@@ -274,7 +291,10 @@ The server checks a business before saving it:
 - **Language:** `useLanguage()` gives `{ lang, setLang, t }`. `t('key', { values })` reads from `translations.js`, so every new text needs an Arabic and an English entry. The language is saved in `localStorage` and sets `<html lang dir>`.
 - **Names in two languages:** use `localName(name, lang)` from `format.js`. It falls back to the other language when one is missing.
 - **Light/dark:** `useTheme()` gives `{ theme, setTheme }`. It follows the device until the switch is used, and then remembers the choice. The colours are CSS variables in `index.css` under `[data-theme="dark"]`.
-- **Menu colours:** `menuThemeStyle(color)` in `menuTheme.js` returns the CSS variables for a menu page, for both light and dark mode.
+- **Menu page:** `MenuView` in `components/menu/` draws a business's menu in its own design. The public page and the live preview in the admin form both use it, so they always match. The layouts are only CSS (`Menu.css`), and the laptop layout starts when the menu itself is 800px wide (a container query), so it also works inside the preview.
+- **Menu colours:** `menuColors({ theme, accent, background }, dark)` in `menuTheme.js` makes every colour a menu needs. Text always has a contrast of at least 4.5 : 1.
+- **Preview only:** `LanguageOverride` and `ThemeOverride` change the language or mode for one part of the page, without changing the site's.
+- **Adding a design choice:** add it to both lists, to `translations.js` and to `Menu.css`.
 - **Prices:** `billLines(business)` in `prices.js` is the single source for bill and contract amounts.
 - **Admin and owner calls:** use `adminApi.request(path, { method, body })` and `adminApi.uploadImage(file)`, or the same on `ownerApi(slug)`. They add the email header, throw an `Error` with `.status` and `.code` when a request fails, and log out on `401`.
 - **Printing:** `PrintDocument` renders the bill or contract twice: once as a preview in a modal, and once in `<body>` for printing. `Print.css` hides everything else when printing.
@@ -295,10 +315,10 @@ npm run lint      # oxlint
 npm test          # node --test unit tests (test/)
 ```
 
-The unit tests cover the logic without a database or a browser: menu and business checks, the error handler, the email check, prices and bills, colours, form values and the API client. Before a release, also check by hand:
+The unit tests cover the logic without a database or a browser: menu and business checks, the error handler, the email check, prices and bills, colours, menu designs, search, form values and the API client. Before a release, also check by hand:
 
 1. **Join form:** send a request from `/home`, then find it in `/admin` and mark it done.
-2. **Create a menu:** with a logo, categories, items with photos, a colour and a package. Open `/<slug>` in Arabic and English, in light and dark mode.
+2. **Create a menu:** with a logo, categories, items with photos, a design and a package. Open `/<slug>` in Arabic and English, in light and dark mode, on a phone and a laptop: it should match the preview.
 3. **Package limit:** you shouldn't be able to save more items than the package allows.
 4. **Printing:** download a QR card, and print a bill and a contract in both languages.
 5. **Edit and delete:** edit a menu and remove a photo, then delete a menu. Its images should go, unless another menu uses them.

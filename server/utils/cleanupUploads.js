@@ -9,7 +9,7 @@ const { UPLOADS_DIR, getImages } = require('./menu')
 const MIN_AGE_MS = DAY_MS
 
 async function usedFileNames() {
-  const businesses = await Business.find().select('logo categories.items.image items.image').lean()
+  const businesses = await Business.find().select('logo design.cover categories.items.image items.image').lean()
   return new Set(businesses.flatMap(getImages).map((image) => path.basename(image)))
 }
 

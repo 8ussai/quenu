@@ -1,5 +1,5 @@
-// Turns the one colour the admin picks into all the colours a menu needs,
-// for light mode and for dark mode (the menu follows the phone's setting).
+// Turns the colours picked for a menu into all the colours it needs,
+// for light mode and for dark mode.
 
 const INK = '#121614'
 const WHITE = '#FFFFFF'
@@ -40,30 +40,62 @@ function luminance(hex) {
 }
 
 // 1 to 21; text needs at least 4.5 to be easy to read
-function contrast(a, b) {
+export function contrast(a, b) {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
   return (light + 0.05) / (dark + 0.05)
 }
 
-// moves a colour toward "toward" until it is readable on "background"
-function readableOn(color, background, toward) {
-  for (let amount = 0; amount <= 1; amount += 0.1) {
-    const result = mix(color, toward, amount)
-    if (contrast(result, background) >= 4.5) return result
+const BLACK = '#000000'
+const MIN_CONTRAST = 4.5
+
+// Dark or white text for a background, whichever is easy to read on it
+function textOn(background) {
+  return [INK, WHITE].find((color) => contrast(color, background) >= MIN_CONTRAST) || BLACK
+}
+
+// Moves a colour toward "toward" until it is readable on every background
+function readableOnAll(color, backgrounds, toward) {
+  for (let step = 0; step < 20; step++) {
+    const result = mix(color, toward, step / 20)
+    if (backgrounds.every((background) => contrast(result, background) >= MIN_CONTRAST)) return result
   }
   return toward
 }
 
-// CSS variables for the menu page (used in BusinessMenu.css)
-export function menuThemeStyle(theme) {
+// The background of the cards, a little lighter than the page
+function surfaceColor(base, page, text, dark) {
+  if (dark) return mix(base, DARK_SURFACE, 0.86)
+  return text === WHITE ? mix(page, WHITE, 0.09) : mix(page, WHITE, 0.75)
+}
+
+// Every colour a menu needs, from the main colour and the two optional ones.
+// All text is at least 4.5 : 1 on what is behind it.
+export function menuColors({ theme, accent, background }, dark = false) {
   const brand = themeColor(theme)
+  const base = background || brand
+  const page = dark ? mix(base, INK, 0.9) : background || mix(brand, WHITE, 0.93)
+  const text = textOn(page)
+
+  // a mid-tone page has no readable lighter card, so the cards get the page's colour
+  const lighter = surfaceColor(base, page, text, dark)
+  const surface = contrast(text, lighter) >= MIN_CONTRAST ? lighter : page
+
   return {
-    '--brand': brand,
-    '--on-brand': contrast(brand, INK) >= contrast(brand, WHITE) ? INK : WHITE,
-    '--light-bg': mix(brand, WHITE, 0.93),
-    '--light-accent': readableOn(brand, WHITE, INK),
-    '--dark-bg': mix(brand, INK, 0.9),
-    '--dark-surface': mix(brand, DARK_SURFACE, 0.88),
-    '--dark-accent': readableOn(brand, DARK_SURFACE, WHITE),
+    brand,
+    onBrand: textOn(brand),
+    page,
+    surface,
+    text,
+    muted: readableOnAll(mix(text, page, 0.4), [page, surface], text),
+    accent: readableOnAll(accent || brand, [page, surface], text),
+    line: mix(page, text, 0.13),
+    tint: mix(page, brand, 0.16), // behind photos, and in place of missing ones
   }
+}
+
+// The same colours as CSS variables, for menu.css: { '--menu-brand': '#0F5C45', ... }
+export function menuColorStyle(colors, dark = false) {
+  const names = { onBrand: 'on-brand' }
+  const variables = Object.entries(colors).map(([name, color]) => [`--menu-${names[name] || name}`, color])
+  return { ...Object.fromEntries(variables), colorScheme: dark ? 'dark' : 'light' }
 }

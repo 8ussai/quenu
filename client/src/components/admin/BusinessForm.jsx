@@ -5,6 +5,7 @@ import { useLanguage } from '../../i18n.jsx'
 import { countItems, packageById, packageLimit } from '../../prices.js'
 import BusinessSection from './BusinessSection.jsx'
 import ContractSection from './ContractSection.jsx'
+import DesignSection from './DesignSection.jsx'
 import MenuEditor from './MenuEditor.jsx'
 import { ItemCount, LimitNote } from './MenuLimit.jsx'
 import OwnerSection from './OwnerSection.jsx'
@@ -20,8 +21,17 @@ function BusinessForm({ business, onSaved, onCancel }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
+  // These start from the latest form, so an upload that ends late doesn't undo newer changes
+  function change(fields) {
+    setForm((latest) => ({ ...latest, ...fields }))
+  }
+
+  function changeDesign(fields) {
+    setForm((latest) => ({ ...latest, design: { ...latest.design, ...fields } }))
+  }
+
   function set(field, value) {
-    setForm({ ...form, [field]: value })
+    change({ [field]: value })
   }
 
   const itemCount = countItems(form)
@@ -37,6 +47,7 @@ function BusinessForm({ business, onSaved, onCancel }) {
     const menuError = menuNameError(form, t, lang)
     if (menuError) return menuError
     if (!form.logo) return t('form.errorLogo')
+    if (form.design.header === 'cover' && !form.design.cover) return t('form.errorCover')
     if (itemCount === 0) return t('form.errorNoItems')
     if (tooManyItems) return tooManyText
     return ''
@@ -96,7 +107,7 @@ function BusinessForm({ business, onSaved, onCancel }) {
         </h2>
         <MenuEditor
           menu={{ categories: form.categories, items: form.items }}
-          onChange={(menu) => setForm({ ...form, ...menu })}
+          onChange={change}
           upload={adminApi.uploadImage}
           canAddItems={canAddItems}
         />
@@ -108,6 +119,8 @@ function BusinessForm({ business, onSaved, onCancel }) {
           />
         )}
       </section>
+
+      <DesignSection form={form} onChange={change} onDesignChange={changeDesign} />
 
       <PackageSection form={form} itemCount={itemCount} onChange={(billing) => set('billing', billing)} />
 
