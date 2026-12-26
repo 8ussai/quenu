@@ -116,7 +116,12 @@ function DesignSection({ form, onChange, onDesignChange }) {
           {design.header === 'cover' && (
             <div className="design-cover">
               <span className="field-label">{t('design.cover')}</span>
-              <ImageUpload value={design.cover} onChange={(cover) => onDesignChange({ cover })} upload={adminApi.uploadImage} />
+              <ImageUpload
+                value={design.cover}
+                onChange={(cover) => onDesignChange({ cover })}
+                upload={adminApi.uploadImage}
+                maxSide={1920}
+              />
               {!design.cover && <p className="muted">{t('design.coverHint')}</p>}
             </div>
           )}

@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react'
 import { useLanguage } from '../../i18n.jsx'
+import { shrinkImage } from './shrinkImage.js'
 
 const MAX_SIZE = 2 * 1024 * 1024 // 2 MB, same as the server
 
 // value: the image path (or ''), onChange(path): called after upload or removal
 // upload(file): sends the file to the server and returns its path (admin or owner)
-function ImageUpload({ value, onChange, upload, canRemove = true, small = false }) {
+// maxSide: a bigger image is made smaller first; this is its longest side in pixels
+function ImageUpload({ value, onChange, upload, canRemove = true, small = false, maxSide = 1200 }) {
   const { t } = useLanguage()
   const inputRef = useRef(null)
   const [uploading, setUploading] = useState(false)
@@ -16,15 +18,15 @@ function ImageUpload({ value, onChange, upload, canRemove = true, small = false 
     e.target.value = '' // so the same file can be picked again
     if (!file) return
 
-    if (file.size > MAX_SIZE) {
-      setError(t('image.tooBig'))
-      return
-    }
-
     setUploading(true)
     setError('')
     try {
-      const path = await upload(file)
+      const smaller = await shrinkImage(file, maxSide)
+      if (smaller.size > MAX_SIZE) {
+        setError(t('image.tooBig'))
+        return
+      }
+      const path = await upload(smaller)
       onChange(path)
     } catch {
       setError(t('image.failed'))
