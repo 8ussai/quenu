@@ -27,6 +27,11 @@ export function LanguageProvider({ children }) {
   return <LanguageContext.Provider value={{ lang, setLang }}>{children}</LanguageContext.Provider>
 }
 
+// Another language for one part of the page (the menu preview), without changing the site's
+export function LanguageOverride({ lang, onChange, children }) {
+  return <LanguageContext.Provider value={{ lang, setLang: onChange }}>{children}</LanguageContext.Provider>
+}
+
 // In a component: const { t, lang, setLang } = useLanguage()
 // eslint-disable-next-line react-refresh/only-export-components
 export function useLanguage() {

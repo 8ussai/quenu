@@ -1,5 +1,5 @@
-// Turns the one colour the admin picks into all the colours a menu needs,
-// for light mode and for dark mode (the menu follows the phone's setting).
+// Turns the colours picked for a menu into all the colours it needs,
+// for light mode and for dark mode.
 
 const INK = '#121614'
 const WHITE = '#FFFFFF'
@@ -43,29 +43,6 @@ function luminance(hex) {
 export function contrast(a, b) {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
   return (light + 0.05) / (dark + 0.05)
-}
-
-// moves a colour toward "toward" until it is readable on "background"
-function readableOn(color, background, toward) {
-  for (let amount = 0; amount <= 1; amount += 0.1) {
-    const result = mix(color, toward, amount)
-    if (contrast(result, background) >= 4.5) return result
-  }
-  return toward
-}
-
-// CSS variables for the menu page (used in BusinessMenu.css)
-export function menuThemeStyle(theme) {
-  const brand = themeColor(theme)
-  return {
-    '--brand': brand,
-    '--on-brand': contrast(brand, INK) >= contrast(brand, WHITE) ? INK : WHITE,
-    '--light-bg': mix(brand, WHITE, 0.93),
-    '--light-accent': readableOn(brand, WHITE, INK),
-    '--dark-bg': mix(brand, INK, 0.9),
-    '--dark-surface': mix(brand, DARK_SURFACE, 0.88),
-    '--dark-accent': readableOn(brand, DARK_SURFACE, WHITE),
-  }
 }
 
 const BLACK = '#000000'

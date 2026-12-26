@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { DEFAULT_COLOR, contrast, menuColorStyle, menuColors, menuThemeStyle, themeColor } from '../menuTheme.js'
+import { DEFAULT_COLOR, contrast, menuColorStyle, menuColors, themeColor } from '../menuTheme.js'
 
 describe('themeColor', () => {
   test('keeps a hex colour', () => {
@@ -9,18 +9,6 @@ describe('themeColor', () => {
     expect(themeColor('mint')).toBe('#00B37E')
     expect(themeColor('nonsense')).toBe(DEFAULT_COLOR)
     expect(themeColor(undefined)).toBe(DEFAULT_COLOR)
-  })
-})
-
-describe('menuThemeStyle', () => {
-  test('uses dark text on a light brand colour and white on a dark one', () => {
-    expect(menuThemeStyle('#F6F8F7')['--on-brand']).toBe('#121614')
-    expect(menuThemeStyle('#0F5C45')['--on-brand']).toBe('#FFFFFF')
-  })
-  test('gives every colour variable', () => {
-    expect(Object.keys(menuThemeStyle('#F28C28'))).toEqual([
-      '--brand', '--on-brand', '--light-bg', '--light-accent', '--dark-bg', '--dark-surface', '--dark-accent',
-    ])
   })
 })
 
