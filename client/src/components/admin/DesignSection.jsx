@@ -57,6 +57,18 @@ function DesignSection({ form, onChange, onDesignChange }) {
     )
   }
 
+  const showsCover = design.header === 'cover'
+
+  // a new photo is shown at once; removing the one that is shown brings back the solid colour
+  function changeCover(cover) {
+    if (cover) onDesignChange({ cover, header: 'cover' })
+    else onDesignChange(showsCover ? { cover, header: 'solid' } : { cover })
+  }
+
+  let coverHint = ''
+  if (!design.cover) coverHint = showsCover ? 'design.coverHint' : 'design.coverAdd'
+  else if (!showsCover) coverHint = 'design.coverHidden'
+
   function applyLook(look) {
     onChange({ theme: look.theme })
     onDesignChange(look.design)
@@ -78,6 +90,13 @@ function DesignSection({ form, onChange, onDesignChange }) {
           </div>
 
           {choice('layout', MENU_LAYOUTS, (layout) => ({ icon: <LayoutIcon layout={layout} /> }))}
+
+          {choice('header', HEADER_STYLES)}
+          <div className="design-cover">
+            <span className="field-label">{t('design.cover')}</span>
+            <ImageUpload value={design.cover} onChange={changeCover} upload={adminApi.uploadImage} maxSide={1920} />
+            {coverHint && <p className="muted">{t(coverHint)}</p>}
+          </div>
 
           <div>
             <span className="field-label">{t('design.font')}</span>
@@ -111,20 +130,6 @@ function DesignSection({ form, onChange, onDesignChange }) {
           </div>
           {choice('logoShape', LOGO_SHAPES)}
           {choice('logoSize', SIZES_IN_ORDER)}
-
-          {choice('header', HEADER_STYLES)}
-          {design.header === 'cover' && (
-            <div className="design-cover">
-              <span className="field-label">{t('design.cover')}</span>
-              <ImageUpload
-                value={design.cover}
-                onChange={(cover) => onDesignChange({ cover })}
-                upload={adminApi.uploadImage}
-                maxSide={1920}
-              />
-              {!design.cover && <p className="muted">{t('design.coverHint')}</p>}
-            </div>
-          )}
 
           {choice('corners', CORNER_STYLES)}
         </div>
