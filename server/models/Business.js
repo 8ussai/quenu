@@ -1,5 +1,17 @@
 const mongoose = require('mongoose')
-const { BUSINESS_TYPES, DEFAULT_THEME, PACKAGE_NAMES } = require('../constants')
+const {
+  BUSINESS_TYPES,
+  CORNER_STYLES,
+  DEFAULT_THEME,
+  HEADER_STYLES,
+  LOGO_SHAPES,
+  LOGO_SIZES,
+  MENU_FONTS,
+  MENU_LAYOUTS,
+  PACKAGE_NAMES,
+} = require('../constants')
+
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/
 
 const nameSchema = new mongoose.Schema({
   ar: {
@@ -19,6 +31,20 @@ const nameField = {
     validator: (name) => Boolean(name.ar || name.en),
     message: 'Arabic or English name is required'
   }
+}
+
+function choiceField(choices) {
+  return {
+    type: String,
+    enum: choices,
+    default: choices[0]
+  }
+}
+
+const optionalColorField = {
+  type: String,
+  default: '',
+  match: HEX_COLOR
 }
 
 const itemSchema = new mongoose.Schema({
@@ -57,7 +83,21 @@ const businessSchema = new mongoose.Schema({
   theme: {
     type: String,
     default: DEFAULT_THEME,
-    match: /^#[0-9a-fA-F]{6}$/,
+    match: HEX_COLOR,
+  },
+  design: {
+    layout: choiceField(MENU_LAYOUTS),
+    font: choiceField(MENU_FONTS),
+    accent: optionalColorField,
+    background: optionalColorField,
+    header: choiceField(HEADER_STYLES),
+    cover: {
+      type: String,
+      default: ''
+    },
+    logoShape: choiceField(LOGO_SHAPES),
+    logoSize: choiceField(LOGO_SIZES),
+    corners: choiceField(CORNER_STYLES)
   },
   instagram: {
     type: String,
