@@ -38,6 +38,50 @@
 - QR cards, bills and contracts, printable in Arabic or English.
 - Each menu shows when its subscription ends; expired menus go offline by themselves.
 
+## Screenshots
+
+The businesses, people and requests shown are made-up sample data.
+
+### The menu on a phone
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/screenshots/menu-cafe-en.png" alt="Cafe menu in English, light mode"><br><sub>List layout, English</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/menu-cafe-ar-dark.png" alt="The same cafe menu in Arabic, dark mode"><br><sub>Same menu, Arabic and dark</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/menu-burger-en.png" alt="Burger restaurant menu with a photo grid"><br><sub>Grid layout</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/menu-kitchen-ar.png" alt="Restaurant menu in Arabic with large photos"><br><sub>Large photos, Arabic</sub></td>
+  </tr>
+</table>
+
+### The menu on a laptop
+
+<img src="docs/screenshots/menu-laptop.png" alt="Cafe menu on a laptop, with search, categories and QR code at the side">
+
+### The website
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/home-en.png" alt="Home page in English, light mode"><br><sub>English, light</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/home-ar-dark.png" alt="Home page in Arabic, dark mode"><br><sub>Arabic, dark</sub></td>
+  </tr>
+</table>
+
+### The admin panel
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/admin-design.png" alt="Menu design settings beside a live phone preview"><br><sub>Menu design with a live preview</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/admin-businesses.png" alt="List of menus with their subscription status"><br><sub>Menus and subscriptions</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/admin-qr.png" alt="Printable QR card"><br><sub>Printable QR card</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/admin-bill.png" alt="Invoice preview"><br><sub>Bill, in Arabic or English</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="100%"><img src="docs/screenshots/admin-requests.png" alt="Join requests from the website"><br><sub>Join requests</sub></td>
+  </tr>
+</table>
+
 ## Built with
 
 | Part | Technology |
