@@ -10,7 +10,7 @@
   </picture>
 </p>
 
-# quenu · كوينو
+---
 
 **Digital menus for small restaurants, cafés and markets.** A business gets its menu online once and shares it as a QR code. Customers scan the code and the menu opens on their phone, in Arabic or English. No app to install.
 
