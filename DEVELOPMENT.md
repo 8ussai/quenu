@@ -60,6 +60,7 @@ Open http://localhost:5173. Vite passes `/api` and `/uploads` to the server on p
 |---|---|
 | `/home` | Introduction, pricing, FAQ, the join form, and the list of restaurants, cafés and markets |
 | `/<slug>` | A business's menu, for example `/zaytouna-kitchen` |
+| `/<slug>/owner` | Where a business's owner edits their own menu |
 | `/admin` | Admin panel (password) |
 
 ---
@@ -99,7 +100,7 @@ Current prices:
 
 The item limits (100 and 500) are in two places, and both must match:
 - `packages` in `client/src/prices.js`
-- `MAX_ITEMS` in `server/routes/admin.js`
+- `MAX_ITEMS` in `server/constants.js`
 
 ### Other settings in code
 
@@ -109,8 +110,8 @@ The item limits (100 and 500) are in two places, and both must match:
 | Site text (Arabic and English) | `client/src/translations.js` |
 | Contract terms (Arabic and English) | `contractTerms()` in `client/src/components/admin/Contract.jsx` |
 | Brand colours | top of `client/src/index.css` |
-| Reserved slugs | `RESERVED_SLUGS` in `server/routes/admin.js` |
-| Rate limits | `adminLimiter` and `requestsLimiter` in `server/index.js` |
+| Reserved slugs | `RESERVED_SLUGS` in `server/utils/business.js` |
+| Rate limits | `loginLimiter` and `joinFormLimiter` in `server/index.js` |
 
 ---
 
@@ -255,12 +256,14 @@ The server checks a business before saving it:
 | `slug` | String | Unique, lowercase; the menu's address |
 | `type` | `restaurant` \| `cafe` \| `market` | |
 | `logo` | String | Upload path |
-| `theme` | String | `#RRGGBB`, default `#00B37E` |
+| `theme` | String | `#RRGGBB`, default `#0F5C45` |
 | `design` | Object | How the menu looks, see below |
+| `instagram` | String | Optional: the username only, without `@` or a link |
 | `owner` | `{ name, phone, email }` | Never sent by public routes |
 | `categories` | `[{ name: {ar,en}, items: [Item] }]` | Either categories… |
 | `items` | `[Item]` | …or a plain list, never both |
 | `billing.package` | `small` \| `medium` \| `large` | |
+| `billing.photosAndPrices` | Boolean | Default `true`; `false` leaves the photography and price compilation fee off the bill |
 | `contract` | `{ startDate, endDate, years }` | `endDate` = start + years, worked out by the client |
 | `expiresAt` | Date | The menu goes offline after this date |
 

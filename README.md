@@ -114,7 +114,7 @@ For anyone reviewing the code:
 The site works from start to finish, but it's still being finished. Known limits:
 
 - **One admin password.** The admin panel has a single shared password, not separate user accounts.
-- **No automated tests yet.** Testing so far has been by hand and with load-test scripts.
+- **Unit tests only.** They cover the logic of the client and the server and run on every push. Pages and database calls are still tested by hand.
 - **Large menus are slow to send.** Menus of 500+ items and the full business list are the slowest requests. The fix (lighter database reads) is planned.
 
 ## For developers
